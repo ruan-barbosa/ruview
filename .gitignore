@@ -1,0 +1,31 @@
+
+# Dependências Node.js
+node_modules/
+
+# Configurações e segredos
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+
+# Arquivos temporários
+*.tmp
+*.bak
+
+# Relatórios Cypress
+cypress/videos/
+cypress/screenshots/
+
+# Dependências PHP (se utilizar Composer)
+vendor/
