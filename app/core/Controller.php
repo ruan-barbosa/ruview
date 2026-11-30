@@ -21,6 +21,12 @@ abstract class Controller
 
         extract($data, EXTR_SKIP);
 
+        // Dados compartilhados pelo layout, sem expor a senha ou o hash.
+        $currentUser = class_exists('Session') ? Session::user() : null;
+        $csrfToken = class_exists('Session') ? Session::csrfToken() : '';
+        $message = $message ?? (class_exists('Session') ? Session::consumeFlash('auth_message') : null);
+        $error = $error ?? (class_exists('Session') ? Session::consumeFlash('auth_error') : null);
+
         ob_start();
         require $viewFile;
         $content = (string) ob_get_clean();

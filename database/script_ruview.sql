@@ -22,8 +22,8 @@ CREATE TABLE IF NOT EXISTS usuario (
 -- 2. LISTA_PESSOAL
 -- Cada usuário possui exatamente três categorias fixas:
 -- FAVORITOS, QUERO_ASSISTIR e JA_ASSISTIDOS.
--- Um trigger cria essas três listas automaticamente após
--- o cadastro de um novo usuário.
+-- O PHP cria essas três listas na mesma transação do cadastro;
+-- não é utilizado trigger na hospedagem gratuita.
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS lista_pessoal (

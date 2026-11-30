@@ -68,7 +68,7 @@ O servidor embutido do PHP é destinado ao desenvolvimento local, não à public
 | GET | `/inicio` | Página inicial |
 | GET | `/sobre` | Apresentação do projeto |
 
-As rotas de cadastro, login, catálogo, avaliações, listas e chatbot serão implementadas nas próximas etapas.
+As rotas de cadastro, login e logout foram implementadas na Etapa 2. Catálogo, avaliações, resenhas, listas, preferências e chatbot serão desenvolvidos nas próximas etapas.
 
 ## Testes Cypress
 
@@ -85,7 +85,18 @@ Para abrir a interface interativa do Cypress:
 npm run open
 ```
 
-Os testes atuais verificam a apresentação inicial, os recursos destacados, a navegação para a página Sobre e a resposta 404.
+Os testes atuais verificam a apresentação inicial, a navegação para a página Sobre, a resposta 404 e a apresentação dos formulários de cadastro/login com token CSRF. Os testes que gravam usuários dependem de um banco de testes configurado.
+
+## Autenticação (Etapa 2)
+
+- Cadastro e login usam e-mail.
+- Senhas são armazenadas com `password_hash()` e verificadas com `password_verify()`.
+- Cadastro e criação das três listas padrão (`FAVORITOS`, `QUERO_ASSISTIR`, `JA_ASSISTIDOS`) ocorrem na mesma transação PDO.
+- As listas são criadas pelo PHP, sem trigger, para compatibilidade com a hospedagem gratuita.
+- Cadastro, login e logout possuem proteção CSRF.
+- Logout é realizado por POST.
+
+Consulte `docs/ETAPA_2_AUTENTICACAO.md` para detalhes.
 
 ## Observações
 

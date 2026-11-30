@@ -4,15 +4,26 @@ declare(strict_types=1);
 // Ponto de entrada publico da aplicacao. O codigo interno fica fora de /public.
 define('RUVIEW_ROOT', dirname(__DIR__));
 
+require_once RUVIEW_ROOT . '/app/core/Session.php';
 require_once RUVIEW_ROOT . '/app/core/Router.php';
 require_once RUVIEW_ROOT . '/app/controllers/HomeController.php';
+require_once RUVIEW_ROOT . '/app/controllers/AuthController.php';
+
+Session::start();
 
 $router = new Router();
 $homeController = new HomeController();
+$authController = new AuthController();
 
 $router->get('/', [$homeController, 'index']);
 $router->get('/inicio', [$homeController, 'index']);
 $router->get('/sobre', [$homeController, 'about']);
+
+$router->get('/cadastro', [$authController, 'showRegister']);
+$router->post('/cadastro', [$authController, 'register']);
+$router->get('/login', [$authController, 'showLogin']);
+$router->post('/login', [$authController, 'login']);
+$router->post('/logout', [$authController, 'logout']);
 
 $router->dispatch(
     $_SERVER['REQUEST_METHOD'] ?? 'GET',

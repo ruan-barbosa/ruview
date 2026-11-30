@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Roteador HTTP simples para a aplicação RuView.
- * Nesta primeira etapa são suportadas rotas GET.
- */
+/** Roteador HTTP com suporte a GET e POST. */
 final class Router
 {
     /** @var array<string, array<string, callable>> */
@@ -13,6 +10,11 @@ final class Router
     public function get(string $path, callable $handler): void
     {
         $this->add('GET', $path, $handler);
+    }
+
+    public function post(string $path, callable $handler): void
+    {
+        $this->add('POST', $path, $handler);
     }
 
     public function add(string $method, string $path, callable $handler): void
@@ -31,12 +33,26 @@ final class Router
         $handler = $this->routes[$method][$path] ?? null;
 
         if ($handler === null) {
-            http_response_code(isset($this->routes[$method]) ? 404 : 405);
-            $view = dirname(__DIR__) . '/views/errors/' . (isset($this->routes[$method]) ? '404.php' : '405.php');
+            $allowedMethods = [];
+            foreach ($this->routes as $registeredMethod => $routes) {
+                if (isset($routes[$path])) {
+                    $allowedMethods[] = $registeredMethod;
+                }
+            }
+
+            if ($allowedMethods !== []) {
+                http_response_code(405);
+                header('Allow: ' . implode(', ', $allowedMethods));
+                $view = dirname(__DIR__) . '/views/errors/405.php';
+            } else {
+                http_response_code(404);
+                $view = dirname(__DIR__) . '/views/errors/404.php';
+            }
+
             if (is_file($view)) {
                 require $view;
             } else {
-                echo isset($this->routes[$method]) ? 'Página não encontrada.' : 'Método não permitido.';
+                echo http_response_code() === 405 ? 'Método não permitido.' : 'Página não encontrada.';
             }
             return;
         }

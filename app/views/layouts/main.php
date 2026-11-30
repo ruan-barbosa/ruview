@@ -31,13 +31,30 @@ $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOT
                 <li class="nav-item"><a class="nav-link <?= $activePage === 'inicio' ? 'active' : '' ?>" href="/">Início</a></li>
                 <li class="nav-item"><a class="nav-link" href="/#recursos">Recursos</a></li>
                 <li class="nav-item"><a class="nav-link <?= $activePage === 'sobre' ? 'active' : '' ?>" href="/sobre">Sobre</a></li>
-                <li class="nav-item ms-lg-2"><a class="btn btn-outline-light btn-sm px-3" href="/#recursos">Conheça a plataforma</a></li>
+                <?php if ($currentUser !== null): ?>
+                    <li class="nav-item"><span class="nav-link nav-user-name">Olá, <?= $escape($currentUser['nome']) ?></span></li>
+                    <li class="nav-item ms-lg-2">
+                        <form action="/logout" method="post" class="d-inline">
+                            <input type="hidden" name="_csrf" value="<?= $escape($csrfToken) ?>">
+                            <button class="btn btn-outline-light btn-sm px-3" type="submit">Sair</button>
+                        </form>
+                    </li>
+                <?php else: ?>
+                    <li class="nav-item"><a class="nav-link <?= $activePage === 'login' ? 'active' : '' ?>" href="/login">Entrar</a></li>
+                    <li class="nav-item ms-lg-2"><a class="btn btn-primary btn-sm px-3" href="/cadastro">Criar conta</a></li>
+                <?php endif; ?>
             </ul>
         </div>
     </nav>
 </header>
 
 <main>
+    <?php if (!empty($message)): ?>
+        <div class="container pt-3"><div class="alert alert-success" role="status"><?= $escape($message) ?></div></div>
+    <?php endif; ?>
+    <?php if (!empty($error)): ?>
+        <div class="container pt-3"><div class="alert alert-danger" role="alert"><?= $escape($error) ?></div></div>
+    <?php endif; ?>
     <?= $content ?>
 </main>
 
