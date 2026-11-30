@@ -1,11 +1,11 @@
-
-# Dependências Node.js
+# Dependencias Node.js
 node_modules/
 
-# Configurações e segredos
+# Configuracoes e segredos
 .env
 .env.*
 !.env.example
+/config/config.php
 
 # Logs
 *.log
@@ -19,13 +19,13 @@ desktop.ini
 # Editor
 .vscode/
 
-# Arquivos temporários
+# Arquivos temporarios
 *.tmp
 *.bak
 
-# Relatórios Cypress
+# Relatorios Cypress
 cypress/videos/
 cypress/screenshots/
 
-# Dependências PHP (se utilizar Composer)
+# Dependencias PHP (Composer)
 vendor/
