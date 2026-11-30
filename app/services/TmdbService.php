@@ -1,0 +1,216 @@
+<?php
+declare(strict_types=1);
+
+/** Cliente HTTP do TMDB. O token permanece exclusivamente no servidor. */
+final class TmdbService
+{
+    private const API_BASE_URL = 'https://api.themoviedb.org/3';
+    private const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p';
+
+    private string $readAccessToken;
+    private $transport;
+    private string $baseUrl;
+
+    /**
+     * @param array<string, mixed>|null $config
+     * @param callable|null $transport Transporte opcional, utilizado em testes.
+     */
+    public function __construct(?array $config = null, ?callable $transport = null, string $baseUrl = self::API_BASE_URL)
+    {
+        if ($config === null) {
+            $configPath = dirname(__DIR__, 2) . '/config/config.php';
+            if (!is_file($configPath)) {
+                throw new RuntimeException('Arquivo config/config.php não encontrado.');
+            }
+
+            $loadedConfig = require $configPath;
+            $config = is_array($loadedConfig) ? $loadedConfig : [];
+        }
+
+        $this->readAccessToken = trim((string) ($config['tmdb']['read_access_token'] ?? ''));
+        $this->transport = $transport;
+        $this->baseUrl = rtrim($baseUrl, '/');
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    public function search(string $query, string $type = 'all'): array
+    {
+        $query = trim($query);
+        if ($query === '') {
+            return [];
+        }
+        if (!in_array($type, ['all', 'movie', 'tv'], true)) {
+            throw new InvalidArgumentException('Tipo de mídia inválido.');
+        }
+
+        $endpoint = match ($type) {
+            'movie' => '/search/movie',
+            'tv' => '/search/tv',
+            default => '/search/multi',
+        };
+
+        $response = $this->get($endpoint, [
+            'query' => $query,
+            'language' => 'pt-BR',
+            'include_adult' => 'false',
+            'page' => 1,
+        ]);
+
+        $results = $response['results'] ?? [];
+        if (!is_array($results)) {
+            return [];
+        }
+
+        $normalized = [];
+        foreach ($results as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+
+            $mediaType = $type === 'all' ? (string) ($item['media_type'] ?? '') : $type;
+            if (!in_array($mediaType, ['movie', 'tv'], true)) {
+                continue;
+            }
+
+            $item['media_type'] = $mediaType;
+            $normalized[] = $item;
+        }
+
+        return array_slice($normalized, 0, 20);
+    }
+
+    /** @return array<string, mixed> */
+    public function getDetails(int $id, string $type): array
+    {
+        if ($id < 1 || !in_array($type, ['movie', 'tv'], true)) {
+            throw new InvalidArgumentException('Identificador ou tipo de mídia inválido.');
+        }
+
+        return $this->get('/' . $type . '/' . $id, [
+            'language' => 'pt-BR',
+            'append_to_response' => 'credits',
+        ]);
+    }
+
+    public static function imageUrl(?string $path, string $size = 'w500'): ?string
+    {
+        if ($path === null || $path === '' || $path[0] !== '/') {
+            return null;
+        }
+
+        $allowedSizes = ['w185', 'w342', 'w500', 'w780', 'original'];
+        if (!in_array($size, $allowedSizes, true)) {
+            $size = 'w500';
+        }
+
+        return self::IMAGE_BASE_URL . '/' . $size . $path;
+    }
+
+    /** @param array<string, scalar> $parameters
+     *  @return array<string, mixed>
+     */
+    private function get(string $endpoint, array $parameters): array
+    {
+        if ($this->readAccessToken === '') {
+            throw new RuntimeException('Token de leitura do TMDB não configurado em config/config.php.');
+        }
+
+        $url = $this->baseUrl . $endpoint . '?' . http_build_query($parameters, '', '&', PHP_QUERY_RFC3986);
+        $headers = [
+            'Authorization: Bearer ' . $this->readAccessToken,
+            'Accept: application/json',
+            'User-Agent: RuView/1.0',
+        ];
+
+        if (is_callable($this->transport)) {
+            $response = ($this->transport)($url, $headers);
+        } else {
+            $response = $this->sendHttpRequest($url, $headers);
+        }
+
+        $status = (int) ($response['status'] ?? 0);
+        $body = (string) ($response['body'] ?? '');
+
+        if ($status < 200 || $status >= 300) {
+            $message = match ($status) {
+                401 => 'O TMDB recusou a autenticação. Confira o token configurado.',
+                404 => 'O título solicitado não foi encontrado no TMDB.',
+                429 => 'O limite de consultas do TMDB foi atingido. Tente novamente em instantes.',
+                0 => 'Não foi possível estabelecer comunicação com o TMDB.',
+                default => 'O TMDB não conseguiu atender à solicitação. Tente novamente mais tarde.',
+            };
+            throw new RuntimeException($message, $status);
+        }
+
+        try {
+            $data = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException $exception) {
+            throw new RuntimeException('O TMDB retornou uma resposta inválida.', 0, $exception);
+        }
+
+        if (!is_array($data)) {
+            throw new RuntimeException('O formato da resposta do TMDB é inválido.');
+        }
+
+        return $data;
+    }
+
+    /** @param array<int, string> $headers
+     *  @return array{status:int,body:string}
+     */
+    private function sendHttpRequest(string $url, array $headers): array
+    {
+        if (function_exists('curl_init')) {
+            $handle = curl_init($url);
+            if ($handle === false) {
+                throw new RuntimeException('Não foi possível iniciar a comunicação com o TMDB.');
+            }
+
+            curl_setopt_array($handle, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_HTTPHEADER => $headers,
+                CURLOPT_CONNECTTIMEOUT => 5,
+                CURLOPT_TIMEOUT => 12,
+                CURLOPT_FOLLOWLOCATION => false,
+                CURLOPT_SSL_VERIFYPEER => true,
+                CURLOPT_SSL_VERIFYHOST => 2,
+            ]);
+
+            $body = curl_exec($handle);
+            $status = (int) curl_getinfo($handle, CURLINFO_HTTP_CODE);
+            $error = curl_error($handle);
+            curl_close($handle);
+
+            if ($body === false) {
+                error_log('[RuView] Falha HTTP ao consultar TMDB: ' . $error);
+                throw new RuntimeException('Não foi possível comunicar com o TMDB.');
+            }
+
+            return ['status' => $status, 'body' => (string) $body];
+        }
+
+        if (!filter_var((string) ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN)) {
+            throw new RuntimeException('A hospedagem não disponibiliza um recurso HTTP compatível para consultar o TMDB.');
+        }
+
+        $context = stream_context_create([
+            'http' => [
+                'method' => 'GET',
+                'header' => implode("\r\n", $headers),
+                'timeout' => 12,
+                'ignore_errors' => true,
+            ],
+        ]);
+
+        $body = @file_get_contents($url, false, $context);
+        $status = 0;
+        foreach ($http_response_header ?? [] as $header) {
+            if (preg_match('/^HTTP\/\S+\s+(\d{3})/', $header, $matches) === 1) {
+                $status = (int) $matches[1];
+                break;
+            }
+        }
+
+        return ['status' => $status, 'body' => $body === false ? '' : $body];
+    }
+}

@@ -30,6 +30,7 @@ $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOT
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
                 <li class="nav-item"><a class="nav-link <?= $activePage === 'inicio' ? 'active' : '' ?>" href="/">Início</a></li>
                 <li class="nav-item"><a class="nav-link" href="/#recursos">Recursos</a></li>
+                <li class="nav-item"><a class="nav-link <?= $activePage === 'buscar' ? 'active' : '' ?>" href="/buscar">Explorar</a></li>
                 <li class="nav-item"><a class="nav-link <?= $activePage === 'sobre' ? 'active' : '' ?>" href="/sobre">Sobre</a></li>
                 <?php if ($currentUser !== null): ?>
                     <li class="nav-item"><span class="nav-link nav-user-name">Olá, <?= $escape($currentUser['nome']) ?></span></li>

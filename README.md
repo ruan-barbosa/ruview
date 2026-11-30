@@ -18,8 +18,10 @@ ruview/
 │   ├── controllers/
 │   ├── core/
 │   ├── models/
+│   ├── services/
 │   └── views/
 │       ├── errors/
+│       ├── catalog/
 │       ├── home/
 │       └── layouts/
 ├── config/
@@ -60,15 +62,21 @@ O servidor embutido do PHP é destinado ao desenvolvimento local, não à public
 4. Configure `config/config.php` com os dados MySQL exibidos no painel InfinityFree. O hostname não é `localhost`.
 5. Não publique `config/config.php` em repositórios ou pacotes compartilhados.
 
-## Rotas disponíveis nesta primeira etapa
+## Rotas principais
 
 | Método | Caminho | Descrição |
 |---|---|---|
-| GET | `/` | Página inicial |
-| GET | `/inicio` | Página inicial |
+| GET | `/` ou `/inicio` | Página inicial |
 | GET | `/sobre` | Apresentação do projeto |
+| GET | `/cadastro` | Formulário de cadastro |
+| POST | `/cadastro` | Criação de conta |
+| GET | `/login` | Formulário de login |
+| POST | `/login` | Autenticação |
+| POST | `/logout` | Encerramento da sessão |
+| GET | `/buscar?q=...&tipo=all` | Busca de filmes e séries no TMDB |
+| GET | `/titulo?id=...&tipo=movie` | Detalhes de um filme (`tipo=tv` para série) |
 
-As rotas de cadastro, login e logout foram implementadas na Etapa 2. Catálogo, avaliações, resenhas, listas, preferências e chatbot serão desenvolvidos nas próximas etapas.
+A autenticação foi implementada na Etapa 2 e o catálogo integrado ao TMDB na Etapa 3. Avaliações, resenhas, listas, preferências e chatbot serão desenvolvidos nas próximas etapas.
 
 ## Testes Cypress
 
@@ -85,7 +93,7 @@ Para abrir a interface interativa do Cypress:
 npm run open
 ```
 
-Os testes atuais verificam a apresentação inicial, a navegação para a página Sobre, a resposta 404 e a apresentação dos formulários de cadastro/login com token CSRF. Os testes que gravam usuários dependem de um banco de testes configurado.
+Os testes atuais verificam a apresentação inicial, a navegação, formulários de autenticação e catálogo, filtros de busca e respostas 404. Os testes que gravam usuários dependem de um banco de testes configurado.
 
 ## Autenticação (Etapa 2)
 
@@ -98,9 +106,38 @@ Os testes atuais verificam a apresentação inicial, a navegação para a págin
 
 Consulte `docs/ETAPA_2_AUTENTICACAO.md` para detalhes.
 
+## Integração com TMDB (Etapa 3)
+
+1. Crie uma conta no [TMDB](https://www.themoviedb.org/) e solicite uma chave de API nas configurações da conta.
+2. Na seção de API, copie o **API Read Access Token**.
+3. Abra `config/config.php` e acrescente a configuração abaixo, sem substituir a seção `database`:
+
+```php
+    'tmdb' => [
+        'read_access_token' => 'COLE_SEU_TOKEN_AQUI',
+    ],
+```
+
+4. Salve o arquivo. O token é usado pelo PHP no cabeçalho `Authorization: Bearer`; ele nunca é enviado ao navegador.
+5. Teste `/buscar?q=matrix&tipo=all` no ambiente local e depois na hospedagem.
+
+Nunca coloque o token em JavaScript, HTML, arquivos públicos ou no Git. A configuração de exemplo (`config/config.example.php`) não contém credenciais reais.
+
+## Rotas de catálogo (Etapa 3)
+
+| Método | Caminho | Descrição |
+|---|---|---|
+| GET | `/buscar` | Formulário de busca | 
+| GET | `/buscar?q=...&tipo=all` | Busca de filmes e séries |
+| GET | `/titulo?id=...&tipo=movie` | Detalhes de um filme; use `tipo=tv` para séries |
+
+O catálogo utiliza o idioma `pt-BR`. A busca geral consulta filmes e séries e descarta resultados de pessoas. Os detalhes incluem gêneros, sinopse, data, avaliação do TMDB e elenco quando esses dados estiverem disponíveis.
+
+Consulte `docs/ETAPA_3_TMDB.md` para instruções de configuração e testes.
+
 ## Observações
 
-- A página inicial desta etapa é uma apresentação institucional; ela ainda não consulta o TMDB.
+- A página inicial continua sendo uma apresentação institucional; a consulta ao TMDB acontece nas rotas de catálogo.
 - A classe `Database` abre a conexão PDO apenas quando for chamada. A página inicial não depende do banco.
-- O cadastro futuro deverá criar o usuário e suas três listas padrão (`FAVORITOS`, `QUERO_ASSISTIR`, `JA_ASSISTIDOS`) dentro de uma única transação, pois a hospedagem gratuita não permite triggers.
+- O cadastro cria o usuário e suas três listas padrão (`FAVORITOS`, `QUERO_ASSISTIR`, `JA_ASSISTIDOS`) dentro de uma única transação.
 - As chaves do TMDB e do provedor de IA deverão permanecer no servidor, fora do JavaScript público.

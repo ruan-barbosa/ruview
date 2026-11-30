@@ -1,0 +1,99 @@
+<?php
+$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$item = is_array($item ?? null) ? $item : null;
+$type = (string) ($item['media_type'] ?? 'movie');
+$title = (string) ($item['title'] ?? $item['name'] ?? 'Título');
+$originalTitle = (string) ($item['original_title'] ?? $item['original_name'] ?? '');
+$overview = trim((string) ($item['overview'] ?? ''));
+$date = (string) ($item['release_date'] ?? $item['first_air_date'] ?? '');
+$formattedDate = $date !== '' ? date('d/m/Y', strtotime($date)) : 'Não informado';
+$posterUrl = TmdbService::imageUrl(isset($item['poster_path']) ? (string) $item['poster_path'] : null);
+$backdropUrl = TmdbService::imageUrl(isset($item['backdrop_path']) ? (string) $item['backdrop_path'] : null, 'w780');
+$genres = is_array($item['genres'] ?? null) ? $item['genres'] : [];
+$cast = is_array($item['credits']['cast'] ?? null) ? array_slice($item['credits']['cast'], 0, 8) : [];
+$runtime = null;
+if ($type === 'movie' && !empty($item['runtime'])) {
+    $minutes = (int) $item['runtime'];
+    $runtime = intdiv($minutes, 60) > 0 ? intdiv($minutes, 60) . 'h ' . ($minutes % 60) . 'min' : $minutes . ' min';
+} elseif ($type === 'tv' && !empty($item['episode_run_time'][0])) {
+    $runtime = (int) $item['episode_run_time'][0] . ' min por episódio';
+}
+?>
+<?php if ($item === null): ?>
+    <section class="catalog-section section-space">
+        <div class="container catalog-detail-error">
+            <span class="eyebrow">CATÁLOGO RUVIEW</span>
+            <h1>Não foi possível abrir este <span>título.</span></h1>
+            <p><?= $escape($error ?? 'O título não está disponível.') ?></p>
+            <a class="btn btn-primary" href="/buscar">Voltar para a busca</a>
+        </div>
+    </section>
+<?php else: ?>
+    <section class="detail-hero">
+        <?php if ($backdropUrl !== null): ?>
+            <img class="detail-backdrop-image" src="<?= $escape($backdropUrl) ?>" alt="" aria-hidden="true">
+        <?php endif; ?>
+        <div class="detail-backdrop-shade"></div>
+        <div class="container detail-hero-content">
+            <a class="detail-back-link" href="/buscar">← Voltar para a busca</a>
+            <div class="detail-main-grid">
+                <div class="detail-poster-wrap">
+                    <?php if ($posterUrl !== null): ?>
+                        <img class="detail-poster" src="<?= $escape($posterUrl) ?>" alt="Pôster de <?= $escape($title) ?>">
+                    <?php else: ?>
+                        <div class="detail-poster poster-placeholder"><span>R</span><small>Imagem indisponível</small></div>
+                    <?php endif; ?>
+                </div>
+                <div class="detail-copy">
+                    <span class="eyebrow"><?= $type === 'movie' ? 'FILME' : 'SÉRIE' ?></span>
+                    <h1><?= $escape($title) ?></h1>
+                    <?php if ($originalTitle !== '' && $originalTitle !== $title): ?>
+                        <p class="detail-original-title"><?= $escape($originalTitle) ?></p>
+                    <?php endif; ?>
+                    <div class="detail-meta">
+                        <span><?= $escape($formattedDate) ?></span>
+                        <?php if ($runtime !== null): ?><span><?= $escape($runtime) ?></span><?php endif; ?>
+                        <?php if ($type === 'tv' && isset($item['number_of_seasons'])): ?><span><?= (int) $item['number_of_seasons'] ?> temporada(s)</span><?php endif; ?>
+                        <?php if (!empty($item['vote_average'])): ?><span class="detail-rating">★ <?= number_format((float) $item['vote_average'], 1, ',', '.') ?>/10 no TMDB</span><?php endif; ?>
+                    </div>
+                    <?php if ($genres !== []): ?>
+                        <div class="detail-genres">
+                            <?php foreach ($genres as $genre): ?>
+                                <?php if (is_array($genre) && isset($genre['name'])): ?><span><?= $escape($genre['name']) ?></span><?php endif; ?>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                    <h2>Sinopse</h2>
+                    <p class="detail-overview"><?= $escape($overview !== '' ? $overview : 'Sinopse não disponível para este título.') ?></p>
+                    <p class="detail-status"><strong>Status:</strong> <?= $escape($item['status'] ?? 'Não informado') ?></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="detail-extra-section section-space">
+        <div class="container">
+            <?php if ($cast !== []): ?>
+                <div class="catalog-results-heading"><h2>Elenco principal</h2><span>Informações do TMDB</span></div>
+                <div class="row g-3 cast-grid">
+                    <?php foreach ($cast as $person): ?>
+                        <?php if (!is_array($person)) { continue; } ?>
+                        <?php $profileUrl = TmdbService::imageUrl(isset($person['profile_path']) ? (string) $person['profile_path'] : null, 'w185'); ?>
+                        <div class="col-6 col-md-3 col-lg-2">
+                            <article class="cast-card h-100">
+                                <?php if ($profileUrl !== null): ?>
+                                    <img src="<?= $escape($profileUrl) ?>" alt="Foto de <?= $escape($person['name'] ?? 'Integrante do elenco') ?>" loading="lazy">
+                                <?php else: ?>
+                                    <div class="cast-placeholder">◎</div>
+                                <?php endif; ?>
+                                <div><strong><?= $escape($person['name'] ?? 'Nome não informado') ?></strong><span><?= $escape($person['character'] ?? '') ?></span></div>
+                            </article>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+
+            <div class="detail-source-note">Informações e imagens deste título são disponibilizadas pelo <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a>.</div>
+        </div>
+    </section>
+<?php endif; ?>

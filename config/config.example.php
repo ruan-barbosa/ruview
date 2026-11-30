@@ -12,4 +12,7 @@ return [
         'password' => '',   // Senha MySQL do painel
         'charset' => 'utf8mb4',
     ],
+    'tmdb' => [
+        'read_access_token' => '', // API Read Access Token da conta TMDB (não publicar).
+    ],
 ];

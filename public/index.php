@@ -8,16 +8,20 @@ require_once RUVIEW_ROOT . '/app/core/Session.php';
 require_once RUVIEW_ROOT . '/app/core/Router.php';
 require_once RUVIEW_ROOT . '/app/controllers/HomeController.php';
 require_once RUVIEW_ROOT . '/app/controllers/AuthController.php';
+require_once RUVIEW_ROOT . '/app/controllers/CatalogController.php';
 
 Session::start();
 
 $router = new Router();
 $homeController = new HomeController();
 $authController = new AuthController();
+$catalogController = new CatalogController();
 
 $router->get('/', [$homeController, 'index']);
 $router->get('/inicio', [$homeController, 'index']);
 $router->get('/sobre', [$homeController, 'about']);
+$router->get('/buscar', [$catalogController, 'search']);
+$router->get('/titulo', [$catalogController, 'detail']);
 
 $router->get('/cadastro', [$authController, 'showRegister']);
 $router->post('/cadastro', [$authController, 'register']);

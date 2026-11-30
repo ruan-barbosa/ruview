@@ -5,7 +5,7 @@
             <h1>Histórias que ficam.<br><span>Descobertas que conectam.</span></h1>
             <p class="hero-lead">Explore filmes e séries, conheça novas histórias, registre suas opiniões e encontre recomendações que combinam com você.</p>
             <div class="d-flex flex-wrap gap-3 mt-4">
-                <a class="btn btn-primary btn-lg px-4" href="#recursos">Conheça o RuView <span aria-hidden="true">→</span></a>
+                <a class="btn btn-primary btn-lg px-4" href="/buscar">Explorar catálogo <span aria-hidden="true">→</span></a>
                 <a class="btn btn-ghost btn-lg px-4" href="#sobre">Como funciona</a>
             </div>
             <div class="hero-note"><span class="note-line"></span> Um lugar para descobrir o que assistir a seguir.</div>
