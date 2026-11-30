@@ -1,16 +1,18 @@
 {
   "name": "ruview",
   "version": "1.0.0",
-  "description": "",
+  "description": "Plataforma de descoberta, avaliação e recomendação de filmes e séries",
   "main": "index.js",
-  "directories": {
-    "doc": "docs"
-  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "cypress run",
     "open": "cypress open"
   },
-  "keywords": [],
+  "keywords": [
+    "ruview",
+    "filmes",
+    "series",
+    "cypress"
+  ],
   "author": "",
   "license": "ISC",
   "type": "commonjs",

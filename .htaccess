@@ -1,0 +1,18 @@
+Options -Indexes
+DirectoryIndex index.php
+RewriteEngine On
+
+# Bloqueia acesso HTTP direto a codigo interno, configuracoes e arquivos de desenvolvimento.
+RewriteRule ^(app|config|database|docs|cypress|node_modules|vendor|\.git)(/|$) - [F,L,NC]
+
+<FilesMatch "^(\.env|\.gitignore|composer\.(json|lock)|package(-lock)?\.json|README\.md)$">
+    Require all denied
+</FilesMatch>
+
+# Arquivos e pastas publicos existentes (CSS, imagens e JS) continuam acessiveis.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Demais enderecos passam pelo front controller.
+RewriteRule ^ index.php [QSA,L]
