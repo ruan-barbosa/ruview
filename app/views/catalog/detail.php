@@ -18,6 +18,30 @@ $reviews = is_array($reviews ?? null) ? $reviews : [];
 $currentUser = is_array($currentUser ?? null) ? $currentUser : null;
 $listCategories = is_array($listCategories ?? null) ? $listCategories : [];
 $listMemberships = is_array($listMemberships ?? null) ? $listMemberships : [];
+$watchRegions = is_array($watchRegions ?? null) ? $watchRegions : [];
+$watchAvailability = is_array($watchAvailability ?? null) ? $watchAvailability : null;
+$watchGroups = [
+    'flatrate' => 'Assinatura',
+    'rent' => 'Aluguel',
+    'buy' => 'Compra',
+    'free' => 'Grátis',
+    'ads' => 'Grátis com anúncios',
+];
+$watchHasOffers = false;
+foreach (array_keys($watchGroups) as $watchGroupKey) {
+    if (!empty($watchAvailability[$watchGroupKey]) && is_array($watchAvailability[$watchGroupKey])) {
+        $watchHasOffers = true;
+        break;
+    }
+}
+$selectedRegion = (string) ($selectedRegion ?? 'BR');
+$selectedRegionName = 'Brasil';
+foreach ($watchRegions as $watchRegion) {
+    if (is_array($watchRegion) && ($watchRegion['code'] ?? '') === $selectedRegion) {
+        $selectedRegionName = (string) ($watchRegion['name'] ?? $selectedRegion);
+        break;
+    }
+}
 $runtime = null;
 if ($type === 'movie' && !empty($item['runtime'])) {
     $minutes = (int) $item['runtime'];
@@ -136,6 +160,88 @@ if ($type === 'movie' && !empty($item['runtime'])) {
                         <a class="btn btn-primary btn-sm" href="/login">Entrar na conta</a>
                     </div>
                 <?php endif; ?>
+            </section>
+
+            <section class="watch-section" id="disponibilidade" aria-labelledby="watch-section-title">
+                <div class="catalog-results-heading community-heading">
+                    <div>
+                        <span class="eyebrow">DESCUBRA ONDE ASSISTIR</span>
+                        <h2 id="watch-section-title">Disponibilidade em streaming</h2>
+                    </div>
+                    <span>Consulta por país</span>
+                </div>
+
+                <div class="watch-region-toolbar">
+                    <div>
+                        <label for="watch-region" class="form-label">Selecione a região</label>
+                        <p class="watch-region-help">As opções dependem dos dados disponíveis para cada país.</p>
+                    </div>
+                    <form action="/titulo#disponibilidade" method="get" class="watch-region-form">
+                        <input type="hidden" name="id" value="<?= (int) ($item['id'] ?? 0) ?>">
+                        <input type="hidden" name="tipo" value="<?= $escape($type) ?>">
+                        <select class="form-select" id="watch-region" name="regiao" aria-label="País para consultar disponibilidade">
+                            <?php foreach ($watchRegions as $watchRegion): ?>
+                                <?php if (!is_array($watchRegion) || empty($watchRegion['code']) || empty($watchRegion['name'])) { continue; } ?>
+                                <option value="<?= $escape($watchRegion['code']) ?>" <?= $selectedRegion === $watchRegion['code'] ? 'selected' : '' ?>><?= $escape($watchRegion['name']) ?> (<?= $escape($watchRegion['code']) ?>)</option>
+                            <?php endforeach; ?>
+                        </select>
+                        <button class="btn btn-primary" type="submit">Consultar</button>
+                    </form>
+                </div>
+
+                <?php if (!empty($watchRegionsNotice)): ?>
+                    <div class="catalog-message" role="status"><?= $escape($watchRegionsNotice) ?></div>
+                <?php endif; ?>
+                <?php if (!empty($watchRegionNotice)): ?>
+                    <div class="catalog-message" role="status"><?= $escape($watchRegionNotice) ?></div>
+                <?php endif; ?>
+
+                <?php if (!empty($watchError)): ?>
+                    <div class="catalog-message catalog-message-error" role="alert"><?= $escape($watchError) ?></div>
+                <?php elseif ($watchAvailability === null): ?>
+                    <div class="watch-empty-state">
+                        <strong>Consulta de disponibilidade indisponível.</strong>
+                        <p>Não foi possível carregar os dados de streaming agora. Tente novamente mais tarde.</p>
+                    </div>
+                <?php elseif (!$watchHasOffers): ?>
+                    <div class="watch-empty-state">
+                        <span aria-hidden="true">⌕</span>
+                        <strong>Nenhuma oferta encontrada para <?= $escape($selectedRegionName) ?>.</strong>
+                        <p>Isso não significa que o título esteja indisponível em definitivo. A cobertura e a atualização dos catálogos variam por região.</p>
+                        <?php if (!empty($watchAvailability['link'])): ?>
+                            <a class="btn btn-outline-light btn-sm" href="<?= $escape($watchAvailability['link']) ?>" target="_blank" rel="noopener noreferrer">Ver opções no TMDB</a>
+                        <?php endif; ?>
+                    </div>
+                <?php else: ?>
+                    <div class="watch-provider-groups">
+                        <?php foreach ($watchGroups as $watchGroupKey => $watchGroupTitle): ?>
+                            <?php $providers = $watchAvailability[$watchGroupKey] ?? []; ?>
+                            <?php if (!is_array($providers) || $providers === []) { continue; } ?>
+                            <section class="watch-provider-group" aria-label="<?= $escape($watchGroupTitle) ?>">
+                                <h3><?= $escape($watchGroupTitle) ?></h3>
+                                <div class="watch-provider-list">
+                                    <?php foreach ($providers as $provider): ?>
+                                        <?php if (!is_array($provider) || empty($provider['name'])) { continue; } ?>
+                                        <?php $providerLogo = TmdbService::imageUrl(isset($provider['logo_path']) ? (string) $provider['logo_path'] : null, 'w92'); ?>
+                                        <article class="watch-provider-card">
+                                            <?php if ($providerLogo !== null): ?>
+                                                <img src="<?= $escape($providerLogo) ?>" alt="" loading="lazy" width="46" height="46">
+                                            <?php else: ?>
+                                                <span class="watch-provider-placeholder" aria-hidden="true">▶</span>
+                                            <?php endif; ?>
+                                            <span><?= $escape($provider['name']) ?></span>
+                                        </article>
+                                    <?php endforeach; ?>
+                                </div>
+                            </section>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php if (!empty($watchAvailability['link'])): ?>
+                        <a class="btn btn-outline-light btn-sm watch-tmdb-link" href="<?= $escape($watchAvailability['link']) ?>" target="_blank" rel="noopener noreferrer">Ver opções no TMDB</a>
+                    <?php endif; ?>
+                <?php endif; ?>
+
+                <p class="watch-source-note">Dados de disponibilidade fornecidos por <a href="https://www.justwatch.com/br" target="_blank" rel="noopener noreferrer">JustWatch</a> por meio da API do <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a>. As opções podem mudar; confirme as condições diretamente no serviço.</p>
             </section>
 
             <?php if ($cast !== []): ?>

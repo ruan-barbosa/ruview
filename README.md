@@ -76,7 +76,7 @@ O servidor embutido do PHP é destinado ao desenvolvimento local, não à public
 | POST | `/login` | Autenticação |
 | POST | `/logout` | Encerramento da sessão |
 | GET | `/buscar?q=...&tipo=all` | Busca de filmes e séries no TMDB |
-| GET | `/titulo?id=...&tipo=movie` | Detalhes de um filme (`tipo=tv` para série) |
+| GET | `/titulo?id=...&tipo=movie&regiao=BR` | Detalhes e disponibilidade de um filme por região (`tipo=tv` para série) |
 | GET | `/minhas-listas` | Listas pessoais do usuário autenticado |
 | GET | `/perfil` | Visualização e edição dos dados da conta autenticada |
 | POST | `/perfil/atualizar` | Atualiza nome e e-mail após confirmação da senha atual |
@@ -182,3 +182,23 @@ Consulte `docs/ETAPA_5_LISTAS_PESSOAIS.md` e `docs/APLICAR_ETAPA_5.md`.
 - Nenhuma migração SQL é necessária: a etapa utiliza as colunas e tabelas existentes.
 
 Consulte `docs/ETAPA_6_PERFIL_HISTORICO.md` e `docs/APLICAR_ETAPA_6.md`.
+
+
+## Disponibilidade em streaming (Etapa 7)
+
+- A página de detalhes consulta os provedores de filmes (`/movie/{id}/watch/providers`) ou séries (`/tv/{id}/watch/providers`) no TMDB.
+- O seletor de região utiliza a lista de países com dados de provedores do TMDB (`/watch/providers/regions`) e inicia em Brasil (`BR`).
+- As ofertas são separadas em assinatura, aluguel, compra, grátis e grátis com anúncios, quando esses dados existem para o país selecionado.
+- Os dados de disponibilidade são fornecidos em parceria com a JustWatch. A interface exibe a atribuição exigida e utiliza somente o link de consulta do TMDB quando ele é retornado e validado.
+- A ausência de resultados para um país não é apresentada como indisponibilidade definitiva. O RuView não reproduz, aluga nem vende conteúdo.
+- Nenhuma migração SQL é necessária; a etapa utiliza os endpoints públicos de consulta do TMDB. O token Bearer continua restrito ao PHP no servidor.
+
+Consulte `docs/ETAPA_7_DISPONIBILIDADE_STREAMING.md` e `docs/APLICAR_ETAPA_7.md`.
+
+### Teste isolado do cliente TMDB
+
+O teste abaixo usa respostas simuladas e não precisa de token real, banco de dados ou acesso à internet:
+
+```bash
+php tests/tmdb_watch_providers_test.php
+```

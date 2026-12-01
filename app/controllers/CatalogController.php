@@ -66,6 +66,7 @@ final class CatalogController extends Controller
 
         $item = null;
         $error = null;
+        $tmdb = null;
         try {
             $tmdb = new TmdbService();
             $item = $tmdb->getDetails((int) $id, $type);
@@ -120,6 +121,47 @@ final class CatalogController extends Controller
             }
         }
 
+        // A disponibilidade é pública e varia conforme o país informado na consulta.
+        $watchRegions = [];
+        $watchAvailability = null;
+        $watchError = null;
+        $watchRegionsNotice = null;
+        $watchRegionNotice = null;
+        $selectedRegion = 'BR';
+
+        if ($item !== null && $tmdb instanceof TmdbService) {
+            try {
+                $watchRegions = $tmdb->getWatchRegions();
+                if ($watchRegions === []) {
+                    throw new RuntimeException('A API não retornou regiões disponíveis.');
+                }
+            } catch (Throwable $exception) {
+                error_log('[RuView] Erro ao carregar regiões de streaming: ' . $exception->getMessage());
+                $watchRegions = self::fallbackWatchRegions();
+                $watchRegionsNotice = 'Não foi possível carregar a lista completa de regiões. Algumas opções podem não aparecer temporariamente.';
+            }
+
+            $availableRegionCodes = array_column($watchRegions, 'code');
+            $requestedRegion = strtoupper(trim((string) ($_GET['regiao'] ?? 'BR')));
+            if (preg_match('/^[A-Z]{2}$/', $requestedRegion) === 1 && in_array($requestedRegion, $availableRegionCodes, true)) {
+                $selectedRegion = $requestedRegion;
+            } else {
+                $selectedRegion = in_array('BR', $availableRegionCodes, true)
+                    ? 'BR'
+                    : (string) ($availableRegionCodes[0] ?? 'BR');
+                if (isset($_GET['regiao'])) {
+                    $watchRegionNotice = 'A região informada não está disponível para consulta. Exibindo a região padrão.';
+                }
+            }
+
+            try {
+                $watchAvailability = $tmdb->getWatchProviders((int) $id, $type, $selectedRegion);
+            } catch (Throwable $exception) {
+                error_log('[RuView] Erro ao consultar disponibilidade de streaming: ' . $exception->getMessage());
+                $watchError = 'Não foi possível consultar a disponibilidade neste momento. Tente novamente mais tarde.';
+            }
+        }
+
         $this->render('catalog/detail', [
             'pageTitle' => $title . ' — RuView',
             'activePage' => 'buscar',
@@ -135,8 +177,34 @@ final class CatalogController extends Controller
             'listError' => $listError,
             'listMessage' => Session::consumeFlash('list_message'),
             'listActionError' => Session::consumeFlash('list_error'),
+            'watchRegions' => $watchRegions,
+            'watchAvailability' => $watchAvailability,
+            'watchError' => $watchError,
+            'watchRegionsNotice' => $watchRegionsNotice,
+            'watchRegionNotice' => $watchRegionNotice,
+            'selectedRegion' => $selectedRegion,
             'message' => Session::consumeFlash('catalog_message'),
             'communityActionError' => Session::consumeFlash('catalog_error'),
         ]);
+    }
+
+    /** @return array<int, array{code:string,name:string}> */
+    private static function fallbackWatchRegions(): array
+    {
+        return [
+            ['code' => 'BR', 'name' => 'Brasil'],
+            ['code' => 'US', 'name' => 'Estados Unidos'],
+            ['code' => 'PT', 'name' => 'Portugal'],
+            ['code' => 'GB', 'name' => 'Reino Unido'],
+            ['code' => 'AR', 'name' => 'Argentina'],
+            ['code' => 'MX', 'name' => 'México'],
+            ['code' => 'CA', 'name' => 'Canadá'],
+            ['code' => 'ES', 'name' => 'Espanha'],
+            ['code' => 'FR', 'name' => 'França'],
+            ['code' => 'DE', 'name' => 'Alemanha'],
+            ['code' => 'IT', 'name' => 'Itália'],
+            ['code' => 'JP', 'name' => 'Japão'],
+            ['code' => 'AU', 'name' => 'Austrália'],
+        ];
     }
 }

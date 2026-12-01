@@ -107,13 +107,147 @@ final class TmdbService
         ]);
     }
 
+    /**
+     * Lista os países para os quais o TMDB possui dados de disponibilidade.
+     * @return array<int, array{code:string,name:string}>
+     */
+    public function getWatchRegions(): array
+    {
+        $response = $this->get('/watch/providers/regions', [
+            'language' => 'pt-BR',
+        ]);
+
+        $items = $response['results'] ?? [];
+        if (!is_array($items)) {
+            return [];
+        }
+
+        $regions = [];
+        foreach ($items as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+
+            $code = strtoupper(trim((string) ($item['iso_3166_1'] ?? '')));
+            $name = trim((string) ($item['native_name'] ?? ''));
+            if ($name === '') {
+                $name = trim((string) ($item['english_name'] ?? ''));
+            }
+            if (preg_match('/^[A-Z]{2}$/', $code) !== 1 || $name === '') {
+                continue;
+            }
+
+            $regions[$code] = ['code' => $code, 'name' => $name];
+        }
+
+        $regions = array_values($regions);
+        usort($regions, static fn (array $a, array $b): int => strcasecmp($a['name'], $b['name']));
+
+        return $regions;
+    }
+
+    /**
+     * Consulta ofertas de streaming, aluguel e compra para um país.
+     * O TMDB devolve os países dentro de results; a filtragem é feita no servidor.
+     *
+     * @return array{
+     *   region:string,
+     *   link:?string,
+     *   flatrate:array<int,array{name:string,logo_path:?string,provider_id:int,display_priority:int}>,
+     *   rent:array<int,array{name:string,logo_path:?string,provider_id:int,display_priority:int}>,
+     *   buy:array<int,array{name:string,logo_path:?string,provider_id:int,display_priority:int}>,
+     *   free:array<int,array{name:string,logo_path:?string,provider_id:int,display_priority:int}>,
+     *   ads:array<int,array{name:string,logo_path:?string,provider_id:int,display_priority:int}>
+     * }
+     */
+    public function getWatchProviders(int $id, string $type, string $region): array
+    {
+        $region = strtoupper(trim($region));
+        if ($id < 1 || !in_array($type, ['movie', 'tv'], true) || preg_match('/^[A-Z]{2}$/', $region) !== 1) {
+            throw new InvalidArgumentException('Identificador, tipo de mídia ou região inválidos.');
+        }
+
+        $response = $this->get('/' . $type . '/' . $id . '/watch/providers', []);
+        $allRegions = $response['results'] ?? [];
+        $regionData = is_array($allRegions) && isset($allRegions[$region]) && is_array($allRegions[$region])
+            ? $allRegions[$region]
+            : [];
+
+        return [
+            'region' => $region,
+            'link' => $this->validatedWatchLink($regionData['link'] ?? null, $id, $type),
+            'flatrate' => $this->normalizeWatchProviders($regionData['flatrate'] ?? []),
+            'rent' => $this->normalizeWatchProviders($regionData['rent'] ?? []),
+            'buy' => $this->normalizeWatchProviders($regionData['buy'] ?? []),
+            'free' => $this->normalizeWatchProviders($regionData['free'] ?? []),
+            'ads' => $this->normalizeWatchProviders($regionData['ads'] ?? []),
+        ];
+    }
+
+    /** @return array<int, array{name:string,logo_path:?string,provider_id:int,display_priority:int}> */
+    private function normalizeWatchProviders(mixed $providers): array
+    {
+        if (!is_array($providers)) {
+            return [];
+        }
+
+        $normalized = [];
+        foreach ($providers as $provider) {
+            if (!is_array($provider)) {
+                continue;
+            }
+
+            $name = trim((string) ($provider['provider_name'] ?? ''));
+            if ($name === '') {
+                continue;
+            }
+
+            $logoPath = (string) ($provider['logo_path'] ?? '');
+            if ($logoPath === '' || $logoPath[0] !== '/') {
+                $logoPath = null;
+            }
+
+            $normalized[] = [
+                'name' => $name,
+                'logo_path' => $logoPath,
+                'provider_id' => max(0, (int) ($provider['provider_id'] ?? 0)),
+                'display_priority' => max(0, (int) ($provider['display_priority'] ?? 9999)),
+            ];
+        }
+
+        usort($normalized, static fn (array $a, array $b): int => $a['display_priority'] <=> $b['display_priority']);
+        return $normalized;
+    }
+
+    private function validatedWatchLink(mixed $url, int $id, string $type): ?string
+    {
+        if (!is_string($url) || $url === '') {
+            return null;
+        }
+
+        $parts = parse_url($url);
+        if (!is_array($parts)
+            || strtolower((string) ($parts['scheme'] ?? '')) !== 'https'
+            || !in_array(strtolower((string) ($parts['host'] ?? '')), ['www.themoviedb.org', 'themoviedb.org'], true)) {
+            return null;
+        }
+
+        $expectedPath = '/' . $type . '/' . $id;
+        $path = (string) ($parts['path'] ?? '');
+        if ($path !== $expectedPath && !str_starts_with($path, $expectedPath . '/')) {
+            return null;
+        }
+
+        return $url;
+    }
+
     public static function imageUrl(?string $path, string $size = 'w500'): ?string
     {
         if ($path === null || $path === '' || $path[0] !== '/') {
             return null;
         }
 
-        $allowedSizes = ['w185', 'w342', 'w500', 'w780', 'original'];
+        $allowedSizes = ['w45', 'w92', 'w154', 'w185', 'w342', 'w500', 'w780', 'original'];
         if (!in_array($size, $allowedSizes, true)) {
             $size = 'w500';
         }
@@ -130,7 +264,8 @@ final class TmdbService
             throw new RuntimeException('Token de leitura do TMDB não configurado em config/config.php.');
         }
 
-        $url = $this->baseUrl . $endpoint . '?' . http_build_query($parameters, '', '&', PHP_QUERY_RFC3986);
+        $queryString = http_build_query($parameters, '', '&', PHP_QUERY_RFC3986);
+        $url = $this->baseUrl . $endpoint . ($queryString !== '' ? '?' . $queryString : '');
         $headers = [
             'Authorization: Bearer ' . $this->readAccessToken,
             'Accept: application/json',
