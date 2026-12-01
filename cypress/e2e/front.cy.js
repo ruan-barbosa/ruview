@@ -1,20 +1,33 @@
-describe('RuView — página inicial', () => {
+describe('RuView — catálogo como página inicial', () => {
   beforeEach(() => {
     cy.visit('/');
   });
 
-  it('exibe a identidade e a apresentação do RuView', () => {
-    cy.title().should('contain', 'RuView');
-    cy.contains('h1', 'Histórias que ficam.').should('be.visible');
+  it('abre diretamente no catálogo com pesquisa e filtros', () => {
+    cy.title().should('contain', 'Catálogo de filmes e séries');
+    cy.contains('h1', 'Descubra sua').should('be.visible');
+    cy.get('form.catalog-home-search[role="search"]').should('be.visible');
+    cy.get('#home-catalog-query').should('be.visible');
+    cy.get('.catalog-category-tabs').within(() => {
+      cy.contains('Todos').should('be.visible');
+      cy.contains('Filmes').should('be.visible');
+      cy.contains('Séries').should('be.visible');
+    });
+    cy.get('#home-catalog-genre').should('be.visible').and('contain', 'Todos os gêneros');
   });
 
-  it('apresenta os principais recursos da plataforma', () => {
-    cy.get('#recursos').within(() => {
-      cy.contains('Explore novos títulos').should('be.visible');
-      cy.contains('Compartilhe sua opinião').should('be.visible');
-      cy.contains('Monte suas listas').should('be.visible');
-      cy.contains('Encontre sugestões com IA').should('be.visible');
-    });
+  it('permite alternar entre filmes e séries preservando a pesquisa', () => {
+    cy.visit('/?tipo=movie&q=matrix');
+    cy.get('.catalog-category-tab.is-active').should('contain', 'Filmes');
+    cy.get('#home-catalog-query').should('have.value', 'matrix');
+    cy.contains('.catalog-category-tab', 'Séries').click();
+    cy.location('search').should('contain', 'tipo=tv');
+    cy.location('search').should('contain', 'q=matrix');
+  });
+
+  it('mantém disponíveis as páginas institucionais e de busca', () => {
+    cy.request('/sobre').its('status').should('eq', 200);
+    cy.request('/buscar').its('status').should('eq', 200);
   });
 
   it('permite navegar até a página Sobre', () => {

@@ -68,7 +68,7 @@ O servidor embutido do PHP é destinado ao desenvolvimento local, não à public
 
 | Método | Caminho | Descrição |
 |---|---|---|
-| GET | `/` ou `/inicio` | Página inicial |
+| GET | `/` ou `/inicio` | Catálogo inicial com tendências, pesquisa, categoria e gênero |
 | GET | `/sobre` | Apresentação do projeto |
 | GET | `/cadastro` | Formulário de cadastro |
 | POST | `/cadastro` | Criação de conta |
@@ -159,7 +159,7 @@ Consulte `docs/ETAPA_4_AVALIACOES_RESENHAS.md` e `docs/APLICAR_ETAPA_4.md`.
 
 ## Observações
 
-- A página inicial continua sendo uma apresentação institucional; a consulta ao TMDB acontece nas rotas de catálogo.
+- A página inicial apresenta diretamente o catálogo do TMDB, com pesquisa, filtros por categoria (todos, filmes e séries) e gênero. A página institucional permanece disponível em `/sobre`.
 - A classe `Database` abre a conexão PDO apenas quando for chamada. A página inicial não depende do banco.
 - O cadastro cria o usuário e suas três listas padrão (`FAVORITOS`, `QUERO_ASSISTIR`, `JA_ASSISTIDOS`) dentro de uma única transação.
 - As chaves do TMDB e do provedor de IA deverão permanecer no servidor, fora do JavaScript público.
@@ -240,3 +240,15 @@ Consulte `docs/ETAPA_8_ASSISTENTE_IA.md` e `docs/APLICAR_ETAPA_8.md`. Nunca adic
 - O cache dos nomes de gêneros do TMDB fica na sessão por até 24 horas. Nenhum contexto de personalização é salvo como conversa no banco.
 
 Consulte `docs/ETAPA_9_RECOMENDACOES_PERSONALIZADAS.md` e `docs/APLICAR_ETAPA_9.md`.
+
+
+## Catálogo como página inicial (Reformulação 9.1)
+
+- A rota `/` apresenta diretamente títulos em alta do TMDB, sem exigir que o visitante passe por uma página institucional.
+- O visitante pode alternar entre Todos, Filmes e Séries.
+- O filtro de gênero utiliza os catálogos oficiais de gêneros do TMDB. Quando a categoria é Todos, os IDs de gênero de filmes e séries são tratados separadamente e os resultados são combinados por popularidade.
+- A barra de pesquisa utiliza a mesma combinação de categoria e gênero.
+- A rota `/buscar` permanece disponível para compatibilidade com links existentes.
+- Se o TMDB estiver indisponível, o restante do site continua acessível e a página inicial apresenta uma mensagem de falha compreensível.
+
+Consulte `docs/ATUALIZACAO_9_1_CATALOGO_INICIAL.md`.

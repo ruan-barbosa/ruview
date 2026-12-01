@@ -1,99 +1,119 @@
-<section class="hero-section" id="inicio">
-    <div class="container hero-grid">
-        <div class="hero-copy">
-            <span class="eyebrow"><span class="eyebrow-dot"></span> SEU PRÓXIMO FILME COMEÇA AQUI</span>
-            <h1>Histórias que ficam.<br><span>Descobertas que conectam.</span></h1>
-            <p class="hero-lead">Explore filmes e séries, conheça novas histórias, registre suas opiniões e encontre recomendações que combinam com você.</p>
-            <div class="d-flex flex-wrap gap-3 mt-4">
-                <a class="btn btn-primary btn-lg px-4" href="/buscar">Explorar catálogo <span aria-hidden="true">→</span></a>
-                <a class="btn btn-ghost btn-lg px-4" href="#sobre">Como funciona</a>
-            </div>
-            <div class="hero-note"><span class="note-line"></span> Um lugar para descobrir o que assistir a seguir.</div>
-        </div>
-
-        <div class="hero-art" aria-label="Composição visual abstrata inspirada no cinema">
-            <div class="art-orbit orbit-one"></div>
-            <div class="art-orbit orbit-two"></div>
-            <div class="art-card art-card-back"><span class="art-card-kicker">EXPLORE</span><span class="art-back-shape"></span><span class="art-card-caption">Novas histórias<br>esperam por você.</span></div>
-            <div class="art-card art-card-front"><span class="art-card-kicker">RUVIEW / 01</span><div class="art-play"><span></span></div><div class="art-card-bottom"><span>UMA NOVA DESCOBERTA</span><strong>O que vamos<br>assistir hoje?</strong></div></div>
-            <div class="art-floating floating-star">✦</div>
-            <div class="art-floating floating-dot"></div>
-            <div class="art-label">FILMES <span>•</span> SÉRIES <span>•</span> OPINIÕES</div>
-        </div>
-    </div>
-    <div class="hero-glow"></div>
-</section>
-
-<section class="intro-strip">
-    <div class="container intro-strip-inner">
-        <span>MAIS DO QUE UM CATÁLOGO</span>
-        <p>Um espaço para explorar, avaliar e organizar tudo o que você gosta de assistir.</p>
-    </div>
-</section>
-
-<section class="features-section section-space" id="recursos">
+<?php
+$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$mediaLabel = static fn (string $type): string => $type === 'movie' ? 'Filme' : 'Série';
+$buildCatalogUrl = static function (array $parameters): string {
+    $parameters = array_filter($parameters, static fn ($value): bool => $value !== null && $value !== '');
+    return '/' . ($parameters !== [] ? '?' . http_build_query($parameters, '', '&', PHP_QUERY_RFC3986) : '');
+};
+$selectedFilters = ['q' => $query, 'tipo' => $selectedType, 'genero' => $selectedGenre];
+?>
+<section class="catalog-home-section">
     <div class="container">
-        <div class="section-heading">
-            <span class="eyebrow">TUDO EM UM SÓ LUGAR</span>
-            <h2>Seu universo de entretenimento,<br><span>do seu jeito.</span></h2>
-            <p>O RuView reúne ferramentas para você descobrir títulos, registrar suas opiniões e manter suas escolhas organizadas.</p>
+        <div class="catalog-home-heading">
+            <span class="eyebrow"><span class="eyebrow-dot"></span> CATÁLOGO RUVIEW</span>
+            <h1>Descubra sua <span>próxima história.</span></h1>
+            <p>Pesquise filmes e séries, explore gêneros e encontre algo novo para assistir.</p>
         </div>
-        <div class="row g-3 g-lg-4 feature-grid">
-            <div class="col-md-6 col-xl-3">
-                <article class="feature-card h-100">
-                    <div class="feature-icon icon-search">⌕</div>
-                    <span class="feature-number">01 / DESCOBRIR</span>
-                    <h3>Explore novos títulos</h3>
-                    <p>Pesquise filmes e séries e consulte sinopses, gêneros, elenco, pôsteres e outras informações.</p>
-                </article>
-            </div>
-            <div class="col-md-6 col-xl-3">
-                <article class="feature-card h-100">
-                    <div class="feature-icon icon-rating">★</div>
-                    <span class="feature-number">02 / AVALIAR</span>
-                    <h3>Compartilhe sua opinião</h3>
-                    <p>Atribua notas de uma a cinco estrelas e publique resenhas sobre os títulos que assistiu.</p>
-                </article>
-            </div>
-            <div class="col-md-6 col-xl-3">
-                <article class="feature-card h-100">
-                    <div class="feature-icon icon-list">▤</div>
-                    <span class="feature-number">03 / ORGANIZAR</span>
-                    <h3>Monte suas listas</h3>
-                    <p>Separe seus títulos favoritos, o que deseja assistir e aquilo que já faz parte da sua história.</p>
-                </article>
-            </div>
-            <div class="col-md-6 col-xl-3">
-                <article class="feature-card feature-card-ai h-100">
-                    <div class="feature-icon icon-ai">✳</div>
-                    <span class="feature-number">04 / DESCOBRIR COM IA</span>
-                    <h3>Encontre sugestões com IA</h3>
-                    <p>Converse com um assistente que entende suas preferências e ajuda a encontrar sua próxima sessão.</p>
-                </article>
-            </div>
-        </div>
-    </div>
-</section>
 
-<section class="how-section section-space" id="sobre">
-    <div class="container how-grid">
-        <div>
-            <span class="eyebrow">SIMPLES ASSIM</span>
-            <h2>Da curiosidade<br>à <span>próxima escolha.</span></h2>
-            <p class="how-lead">A proposta é deixar a experiência de descobrir e escolher o que assistir mais simples e pessoal.</p>
-        </div>
-        <div class="steps-list">
-            <div class="step-item"><span>01</span><div><h3>Encontre</h3><p>Pesquise títulos e conheça os detalhes de cada produção.</p></div></div>
-            <div class="step-item"><span>02</span><div><h3>Registre</h3><p>Avalie, escreva resenhas e mantenha suas listas organizadas.</p></div></div>
-            <div class="step-item"><span>03</span><div><h3>Descubra</h3><p>Use suas preferências para receber novas sugestões com o assistente de IA.</p></div></div>
-        </div>
-    </div>
-</section>
+        <form class="catalog-home-search" action="/" method="get" role="search">
+            <label class="visually-hidden" for="home-catalog-query">Pesquisar filmes e séries</label>
+            <span class="catalog-home-search-icon" aria-hidden="true">⌕</span>
+            <input type="search" id="home-catalog-query" name="q" maxlength="120" value="<?= $escape($query) ?>" placeholder="Qual história você quer encontrar?">
+            <input type="hidden" name="tipo" value="<?= $escape($selectedType) ?>">
+            <input type="hidden" name="genero" value="<?= $escape($selectedGenre) ?>">
+            <button class="btn btn-primary" type="submit">Pesquisar <span aria-hidden="true">→</span></button>
+        </form>
 
-<section class="closing-section">
-    <div class="container closing-box">
-        <div><span class="eyebrow">BEM-VINDO AO RUVIEW</span><h2>Toda grande história<br>começa com uma escolha.</h2></div>
-        <a href="#inicio" class="btn btn-primary btn-lg">Voltar ao início <span aria-hidden="true">↑</span></a>
-        <div class="closing-decoration" aria-hidden="true">R</div>
+        <div class="catalog-home-filter-bar">
+            <nav class="catalog-category-tabs" aria-label="Filtrar catálogo por categoria">
+                <?php foreach (['all' => 'Todos', 'movie' => 'Filmes', 'tv' => 'Séries'] as $typeValue => $typeLabel): ?>
+                    <?php $tabUrl = $buildCatalogUrl(['q' => $query, 'tipo' => $typeValue, 'genero' => $selectedGenre]); ?>
+                    <a class="catalog-category-tab <?= $selectedType === $typeValue ? 'is-active' : '' ?>" href="<?= $escape($tabUrl) ?>" <?= $selectedType === $typeValue ? 'aria-current="page"' : '' ?>><?= $escape($typeLabel) ?></a>
+                <?php endforeach; ?>
+            </nav>
+
+            <form class="catalog-genre-form" action="/" method="get">
+                <input type="hidden" name="q" value="<?= $escape($query) ?>">
+                <input type="hidden" name="tipo" value="<?= $escape($selectedType) ?>">
+                <label class="visually-hidden" for="home-catalog-genre">Filtrar por gênero</label>
+                <select id="home-catalog-genre" name="genero" class="form-select">
+                    <option value="">Todos os gêneros</option>
+                    <?php foreach ($genres as $genre): ?>
+                        <option value="<?= $escape($genre['name']) ?>" <?= $selectedGenre === $genre['name'] ? 'selected' : '' ?>><?= $escape($genre['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <button class="btn btn-outline-light" type="submit">Filtrar</button>
+            </form>
+        </div>
+
+        <?php if ($catalogNotice !== null): ?>
+            <div class="catalog-home-notice" role="status"><?= $escape($catalogNotice) ?></div>
+        <?php endif; ?>
+        <?php if ($catalogError !== null): ?>
+            <div class="catalog-message catalog-message-error" role="alert">
+                <strong>Não foi possível atualizar o catálogo.</strong>
+                <p><?= $escape($catalogError) ?></p>
+                <a class="btn btn-outline-light btn-sm mt-3" href="<?= $escape($buildCatalogUrl($selectedFilters)) ?>">Tentar novamente</a>
+            </div>
+        <?php endif; ?>
+
+        <div class="catalog-home-results-heading">
+            <div>
+                <span class="eyebrow"><?= $query !== '' ? 'SUA PESQUISA' : 'ESCOLHA O QUE ASSISTIR' ?></span>
+                <h2><?= $escape($catalogHeading) ?></h2>
+            </div>
+            <?php if ($results !== []): ?>
+                <span class="catalog-home-results-count"><?= count($results) ?> título(s)</span>
+            <?php endif; ?>
+        </div>
+
+        <?php if ($results !== []): ?>
+            <div class="row g-3 g-md-4 catalog-home-grid">
+                <?php foreach ($results as $result): ?>
+                    <?php
+                    $mediaType = (string) ($result['media_type'] ?? '');
+                    $id = (int) ($result['id'] ?? 0);
+                    if ($id < 1 || !in_array($mediaType, ['movie', 'tv'], true)) {
+                        continue;
+                    }
+                    $title = (string) ($result['title'] ?? $result['name'] ?? 'Título sem nome');
+                    $date = (string) ($result['release_date'] ?? $result['first_air_date'] ?? '');
+                    $year = preg_match('/^\d{4}/', $date) === 1 ? substr($date, 0, 4) : 'Ano não informado';
+                    $posterUrl = TmdbService::imageUrl(isset($result['poster_path']) ? (string) $result['poster_path'] : null);
+                    $overview = trim((string) ($result['overview'] ?? ''));
+                    $detailUrl = '/titulo?id=' . $id . '&tipo=' . $mediaType;
+                    ?>
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <article class="catalog-card catalog-home-card h-100">
+                            <a class="catalog-poster" href="<?= $escape($detailUrl) ?>" aria-label="Ver detalhes de <?= $escape($title) ?>">
+                                <?php if ($posterUrl !== null): ?>
+                                    <img src="<?= $escape($posterUrl) ?>" alt="Pôster de <?= $escape($title) ?>" loading="lazy">
+                                <?php else: ?>
+                                    <span class="poster-placeholder"><span>R</span><small>Imagem indisponível</small></span>
+                                <?php endif; ?>
+                                <span class="catalog-type-tag"><?= $escape($mediaLabel($mediaType)) ?></span>
+                            </a>
+                            <div class="catalog-card-body">
+                                <span class="catalog-year"><?= $escape($year) ?></span>
+                                <h3><a href="<?= $escape($detailUrl) ?>"><?= $escape($title) ?></a></h3>
+                                <?php if (isset($result['vote_average']) && (float) $result['vote_average'] > 0): ?>
+                                    <span class="catalog-rating">★ <?= number_format((float) $result['vote_average'], 1, ',', '.') ?>/10</span>
+                                <?php endif; ?>
+                                <p><?= $escape($overview !== '' ? $overview : 'Sinopse não disponível.') ?></p>
+                            </div>
+                        </article>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php elseif ($catalogError === null): ?>
+            <div class="catalog-home-empty">
+                <span class="catalog-home-empty-icon" aria-hidden="true">⌕</span>
+                <h3><?= $query !== '' || $selectedGenre !== '' ? 'Nenhum título encontrado' : 'Nenhum título disponível no momento' ?></h3>
+                <p><?= $query !== '' ? 'Tente outro termo ou remova algum filtro para ampliar os resultados.' : 'Tente alterar a categoria ou o gênero para explorar outras opções.' ?></p>
+                <a class="btn btn-outline-light btn-sm" href="/">Limpar filtros</a>
+            </div>
+        <?php endif; ?>
+
+        <p class="tmdb-attribution">Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB. <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">The Movie Database</a>.</p>
     </div>
 </section>

@@ -123,6 +123,136 @@ final class TmdbService
         return $genres;
     }
 
+    /**
+     * Combina os gêneros de filmes e séries para o filtro do catálogo.
+     * Os IDs são mantidos separados porque podem variar entre os tipos.
+     *
+     * @return array<int, array{name:string,movie_id:?int,tv_id:?int}>
+     */
+    public function getCatalogGenres(string $type = 'all'): array
+    {
+        if (!in_array($type, ['all', 'movie', 'tv'], true)) {
+            throw new InvalidArgumentException('Tipo de mídia inválido para consulta de gêneros.');
+        }
+
+        $mediaTypes = $type === 'all' ? ['movie', 'tv'] : [$type];
+        $combined = [];
+
+        foreach ($mediaTypes as $mediaType) {
+            foreach ($this->getGenres($mediaType) as $genre) {
+                $name = trim((string) $genre['name']);
+                $key = function_exists('mb_strtolower')
+                    ? mb_strtolower($name, 'UTF-8')
+                    : strtolower($name);
+
+                if (!isset($combined[$key])) {
+                    $combined[$key] = ['name' => $name, 'movie_id' => null, 'tv_id' => null];
+                }
+                $combined[$key][$mediaType . '_id'] = (int) $genre['id'];
+            }
+        }
+
+        $genres = array_values($combined);
+        usort($genres, static fn (array $a, array $b): int => strcasecmp($a['name'], $b['name']));
+        return $genres;
+    }
+
+    /**
+     * Retorna títulos em alta ou populares, com filtro opcional por gênero.
+     * Para Todos sem gênero usa tendências; com gênero combina filmes e séries.
+     *
+     * @param array<int, array{name:string,movie_id:?int,tv_id:?int}> $genres
+     * @return array<int, array<string, mixed>>
+     */
+    public function getCatalogTitles(string $type = 'all', ?string $genreName = null, array $genres = [], int $page = 1): array
+    {
+        if (!in_array($type, ['all', 'movie', 'tv'], true)) {
+            throw new InvalidArgumentException('Tipo de mídia inválido para consulta do catálogo.');
+        }
+
+        $page = max(1, min(500, $page));
+        $genreName = $genreName !== null ? trim($genreName) : null;
+        if ($genreName === '') {
+            $genreName = null;
+        }
+        if ($genres === [] && $genreName !== null) {
+            $genres = $this->getCatalogGenres($type);
+        }
+
+        if ($type === 'all' && $genreName === null) {
+            $response = $this->get('/trending/all/week', ['language' => 'pt-BR', 'page' => $page]);
+            return $this->normalizeCatalogResults($response['results'] ?? [], 'all');
+        }
+
+        $selectedGenre = null;
+        if ($genreName !== null) {
+            foreach ($genres as $genre) {
+                if (isset($genre['name']) && strcasecmp((string) $genre['name'], $genreName) === 0) {
+                    $selectedGenre = $genre;
+                    break;
+                }
+            }
+            if ($selectedGenre === null) {
+                return [];
+            }
+        }
+
+        $mediaTypes = $type === 'all' ? ['movie', 'tv'] : [$type];
+        $combinedResults = [];
+        foreach ($mediaTypes as $mediaType) {
+            $parameters = [
+                'language' => 'pt-BR',
+                'include_adult' => 'false',
+                'sort_by' => 'popularity.desc',
+                'page' => $page,
+            ];
+            if ($selectedGenre !== null) {
+                $genreId = $selectedGenre[$mediaType . '_id'] ?? null;
+                if (!is_numeric($genreId) || (int) $genreId < 1) {
+                    continue;
+                }
+                $parameters['with_genres'] = (int) $genreId;
+            }
+
+            $response = $this->get('/discover/' . $mediaType, $parameters);
+            foreach ($this->normalizeCatalogResults($response['results'] ?? [], $mediaType) as $result) {
+                $combinedResults[] = $result;
+            }
+        }
+
+        usort($combinedResults, static fn (array $a, array $b): int => (float) ($b['popularity'] ?? 0) <=> (float) ($a['popularity'] ?? 0));
+        return array_slice($combinedResults, 0, 24);
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function normalizeCatalogResults(mixed $items, string $requestedType): array
+    {
+        if (!is_array($items)) {
+            return [];
+        }
+
+        $normalized = [];
+        $seen = [];
+        foreach ($items as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $mediaType = $requestedType === 'all' ? (string) ($item['media_type'] ?? '') : $requestedType;
+            $id = (int) ($item['id'] ?? 0);
+            if ($id < 1 || !in_array($mediaType, ['movie', 'tv'], true)) {
+                continue;
+            }
+            $uniqueKey = $mediaType . ':' . $id;
+            if (isset($seen[$uniqueKey])) {
+                continue;
+            }
+            $seen[$uniqueKey] = true;
+            $item['media_type'] = $mediaType;
+            $normalized[] = $item;
+        }
+        return $normalized;
+    }
+
     /** Busca apenas os dados básicos de um título salvo em uma lista pessoal.
      *  Evita carregar elenco e créditos em cada cartão da página de listas.
      *  @return array<string, mixed>
