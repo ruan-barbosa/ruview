@@ -81,6 +81,10 @@ O servidor embutido do PHP é destinado ao desenvolvimento local, não à public
 | GET | `/perfil` | Visualização e edição dos dados da conta autenticada |
 | POST | `/perfil/atualizar` | Atualiza nome e e-mail após confirmação da senha atual |
 | GET | `/historico` | Histórico privado de avaliações, resenhas e itens das listas |
+| GET | `/assistente` | Assistente conversacional de recomendações (usuário autenticado) |
+| GET | `/preferencias` | Consulta e edição dos gêneros preferidos do usuário |
+| POST | `/preferencias/salvar` | Salva gêneros preferidos, com CSRF e validação no TMDB |
+| POST | `/assistente/enviar` | Envia uma mensagem ao assistente por JSON, com CSRF |
 | POST | `/listas/adicionar` | Adiciona título a uma lista pessoal |
 | POST | `/listas/remover` | Remove título de uma lista pessoal |
 
@@ -202,3 +206,37 @@ O teste abaixo usa respostas simuladas e não precisa de token real, banco de da
 ```bash
 php tests/tmdb_watch_providers_test.php
 ```
+
+
+## Assistente de recomendações com IA (Etapa 8)
+
+- O chatbot `/assistente` é acessível somente a usuários autenticados.
+- O RuView utiliza a Gemini Interactions API pelo servidor PHP; a chave nunca é enviada ao navegador.
+- O usuário pode conversar em português sobre gêneros, temas, clima, duração e estilos de filmes/séries. O assistente oferece sugestões acompanhadas de justificativas.
+- O histórico é mantido somente na memória da página enquanto ela permanece aberta. O RuView não salva as conversas no banco e envia `store=false` à API para não armazenar a interação para recuperação posterior.
+- O servidor limita o tamanho das mensagens e o ritmo de solicitações por sessão, valida CSRF e aceita somente papéis `user` e `assistant` no contexto recebido.
+- As recomendações são informativas e ainda não são confirmadas contra o catálogo do TMDB nesta etapa. A validação formal dos títulos pertence à Etapa 10.
+
+Para ativar o serviço, inclua no array de `config/config.php`:
+
+```php
+    'gemini' => [
+        'api_key' => 'SUA_CHAVE_GEMINI',
+        'model' => 'gemini-3.8-flash',
+    ],
+```
+
+Consulte `docs/ETAPA_8_ASSISTENTE_IA.md` e `docs/APLICAR_ETAPA_8.md`. Nunca adicione a chave ao Git, HTML ou JavaScript. O modelo padrão possui nível gratuito sujeito a cotas; no nível gratuito, o Google pode usar o conteúdo enviado para melhorar seus produtos. Não envie dados pessoais ou sensíveis pelo chat.
+
+
+## Recomendações personalizadas (Etapa 9)
+
+- `/preferencias` permite selecionar até oito gêneros de filmes e oito de séries, obtidos e validados pela API do TMDB.
+- Os IDs selecionados são armazenados na tabela `preferencia_usuario`, já existente no banco. Nenhuma migração SQL é necessária.
+- No chatbot, a personalização é opcional por mensagem e vem desmarcada por padrão.
+- Quando o usuário ativa a opção, o servidor monta um resumo com gêneros escolhidos, médias/contagens agregadas das avaliações e quantidades por categoria das listas pessoais.
+- O resumo não inclui nome, e-mail, senha, texto de resenhas, identificador de conta ou IDs individuais de títulos. A chave Gemini permanece no PHP.
+- O contexto é enviado ao Gemini somente na mensagem em que a opção está marcada; caso contrário, nenhum dado de preferência ou atividade é enviado.
+- O cache dos nomes de gêneros do TMDB fica na sessão por até 24 horas. Nenhum contexto de personalização é salvo como conversa no banco.
+
+Consulte `docs/ETAPA_9_RECOMENDACOES_PERSONALIZADAS.md` e `docs/APLICAR_ETAPA_9.md`.

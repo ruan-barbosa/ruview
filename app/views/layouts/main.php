@@ -17,6 +17,8 @@ $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOT
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
     <link rel="stylesheet" href="/public/assets/css/app.css">
     <link rel="stylesheet" href="/public/assets/css/streaming.css">
+    <link rel="stylesheet" href="/public/assets/css/assistant.css">
+    <link rel="stylesheet" href="/public/assets/css/preferences.css">
 </head>
 <body>
 <header class="site-header">
@@ -35,6 +37,8 @@ $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOT
                 <?php if ($currentUser !== null): ?>
                     <li class="nav-item"><a class="nav-link <?= $activePage === 'listas' ? 'active' : '' ?>" href="/minhas-listas">Minhas listas</a></li>
                     <li class="nav-item"><a class="nav-link <?= $activePage === 'historico' ? 'active' : '' ?>" href="/historico">Histórico</a></li>
+                    <li class="nav-item"><a class="nav-link <?= $activePage === 'preferencias' ? 'active' : '' ?>" href="/preferencias">Preferências</a></li>
+                    <li class="nav-item"><a class="nav-link <?= $activePage === 'assistente' ? 'active' : '' ?>" href="/assistente">RuView AI</a></li>
                     <li class="nav-item"><a class="nav-link <?= $activePage === 'perfil' ? 'active' : '' ?>" href="/perfil">Meu perfil</a></li>
                 <?php endif; ?>
                 <li class="nav-item"><a class="nav-link <?= $activePage === 'sobre' ? 'active' : '' ?>" href="/sobre">Sobre</a></li>

@@ -92,6 +92,37 @@ final class TmdbService
         ]);
     }
 
+    /** @return array<int, array{id:int,name:string}> */
+    public function getGenres(string $type): array
+    {
+        if (!in_array($type, ['movie', 'tv'], true)) {
+            throw new InvalidArgumentException('Tipo de mídia inválido para consulta de gêneros.');
+        }
+
+        $response = $this->get('/genre/' . $type . '/list', [
+            'language' => 'pt-BR',
+        ]);
+        $items = $response['genres'] ?? [];
+        if (!is_array($items)) {
+            return [];
+        }
+
+        $genres = [];
+        foreach ($items as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+            $id = (int) ($item['id'] ?? 0);
+            $name = trim((string) ($item['name'] ?? ''));
+            if ($id > 0 && $name !== '') {
+                $genres[] = ['id' => $id, 'name' => $name];
+            }
+        }
+
+        usort($genres, static fn (array $a, array $b): int => strcasecmp($a['name'], $b['name']));
+        return $genres;
+    }
+
     /** Busca apenas os dados básicos de um título salvo em uma lista pessoal.
      *  Evita carregar elenco e créditos em cada cartão da página de listas.
      *  @return array<string, mixed>

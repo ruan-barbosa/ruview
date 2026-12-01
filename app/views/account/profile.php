@@ -69,6 +69,11 @@ $dataCadastroFormatada = $dataCadastro !== false ? $dataCadastro->format('d/m/Y'
                 <span><strong>Minhas listas</strong><small>Continue organizando seus títulos.</small></span>
                 <span class="account-shortcut-arrow" aria-hidden="true">→</span>
             </a>
+            <a href="/preferencias" class="account-shortcut-card">
+                <span class="account-shortcut-icon" aria-hidden="true">✦</span>
+                <span><strong>Minhas preferências</strong><small>Escolha gêneros para personalizar recomendações.</small></span>
+                <span class="account-shortcut-arrow" aria-hidden="true">→</span>
+            </a>
         </div>
     </div>
 </section>

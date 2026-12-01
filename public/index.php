@@ -13,6 +13,8 @@ require_once RUVIEW_ROOT . '/app/controllers/CommunityController.php';
 require_once RUVIEW_ROOT . '/app/controllers/ListaController.php';
 require_once RUVIEW_ROOT . '/app/controllers/PerfilController.php';
 require_once RUVIEW_ROOT . '/app/controllers/HistoricoController.php';
+require_once RUVIEW_ROOT . '/app/controllers/AssistenteController.php';
+require_once RUVIEW_ROOT . '/app/controllers/PreferenciasController.php';
 
 Session::start();
 
@@ -24,6 +26,8 @@ $communityController = new CommunityController();
 $listaController = new ListaController();
 $perfilController = new PerfilController();
 $historicoController = new HistoricoController();
+$assistenteController = new AssistenteController();
+$preferenciasController = new PreferenciasController();
 
 $router->get('/', [$homeController, 'index']);
 $router->get('/inicio', [$homeController, 'index']);
@@ -34,6 +38,10 @@ $router->get('/minhas-listas', [$listaController, 'index']);
 $router->get('/perfil', [$perfilController, 'index']);
 $router->post('/perfil/atualizar', [$perfilController, 'update']);
 $router->get('/historico', [$historicoController, 'index']);
+$router->get('/assistente', [$assistenteController, 'index']);
+$router->get('/preferencias', [$preferenciasController, 'index']);
+$router->post('/preferencias/salvar', [$preferenciasController, 'save']);
+$router->post('/assistente/enviar', [$assistenteController, 'send']);
 
 $router->post('/avaliacao/salvar', [$communityController, 'saveRating']);
 $router->post('/avaliacao/excluir', [$communityController, 'deleteRating']);

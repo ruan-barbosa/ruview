@@ -15,4 +15,8 @@ return [
     'tmdb' => [
         'read_access_token' => '', // API Read Access Token da conta TMDB (não publicar).
     ],
+    'gemini' => [
+        'api_key' => '', // Chave da Gemini API; manter somente no servidor.
+        'model' => 'gemini-3.8-flash', // Modelo com nível gratuito; sujeito às cotas do projeto.
+    ],
 ];
