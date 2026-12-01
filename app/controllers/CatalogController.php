@@ -2,6 +2,10 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/core/Controller.php';
+require_once dirname(__DIR__) . '/core/Database.php';
+require_once dirname(__DIR__) . '/core/Session.php';
+require_once dirname(__DIR__) . '/models/Avaliacao.php';
+require_once dirname(__DIR__) . '/models/Resenha.php';
 require_once dirname(__DIR__) . '/services/TmdbService.php';
 
 /** Apresenta resultados de busca e detalhes de filmes e séries. */
@@ -74,11 +78,46 @@ final class CatalogController extends Controller
         }
 
         $title = $item['title'] ?? $item['name'] ?? 'Título';
+        $ratingSummary = ['total' => 0, 'media' => null];
+        $userRating = null;
+        $userReview = null;
+        $reviews = [];
+        $communityError = null;
+
+        if ($item !== null) {
+            try {
+                $pdo = Database::getConnection();
+                $ratingModel = new Avaliacao($pdo);
+                $reviewModel = new Resenha($pdo);
+                $ratingSummary = $ratingModel->resumoPorTitulo((int) $id, $type);
+                $currentUser = Session::user();
+                if ($currentUser !== null) {
+                    $userRating = $ratingModel->buscarDoUsuario($currentUser['id'], (int) $id, $type);
+                    $userReview = $reviewModel->buscarDoUsuario($currentUser['id'], (int) $id, $type);
+                }
+                $reviews = $reviewModel->listarPorTitulo(
+                    (int) $id,
+                    $type,
+                    $currentUser['id'] ?? null
+                );
+            } catch (Throwable $exception) {
+                error_log('[RuView] Erro ao carregar avaliações e resenhas: ' . $exception->getMessage());
+                $communityError = 'As avaliações e resenhas não puderam ser carregadas neste momento.';
+            }
+        }
+
         $this->render('catalog/detail', [
             'pageTitle' => $title . ' — RuView',
             'activePage' => 'buscar',
             'item' => $item,
             'error' => $error,
+            'ratingSummary' => $ratingSummary,
+            'userRating' => $userRating,
+            'userReview' => $userReview,
+            'reviews' => $reviews,
+            'communityError' => $communityError,
+            'message' => Session::consumeFlash('catalog_message'),
+            'communityActionError' => Session::consumeFlash('catalog_error'),
         ]);
     }
 }

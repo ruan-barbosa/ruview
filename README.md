@@ -76,7 +76,7 @@ O servidor embutido do PHP é destinado ao desenvolvimento local, não à public
 | GET | `/buscar?q=...&tipo=all` | Busca de filmes e séries no TMDB |
 | GET | `/titulo?id=...&tipo=movie` | Detalhes de um filme (`tipo=tv` para série) |
 
-A autenticação foi implementada na Etapa 2 e o catálogo integrado ao TMDB na Etapa 3. Avaliações, resenhas, listas, preferências e chatbot serão desenvolvidos nas próximas etapas.
+A autenticação foi implementada na Etapa 2 e o catálogo integrado ao TMDB na Etapa 3. Avaliações e resenhas são implementadas na Etapa 4. Listas pessoais, perfil, disponibilidade de streaming e assistente de recomendações serão desenvolvidos nas próximas etapas.
 
 ## Testes Cypress
 
@@ -134,6 +134,16 @@ Nunca coloque o token em JavaScript, HTML, arquivos públicos ou no Git. A confi
 O catálogo utiliza o idioma `pt-BR`. A busca geral consulta filmes e séries e descarta resultados de pessoas. Os detalhes incluem gêneros, sinopse, data, avaliação do TMDB e elenco quando esses dados estiverem disponíveis.
 
 Consulte `docs/ETAPA_3_TMDB.md` para instruções de configuração e testes.
+
+## Avaliações e resenhas (Etapa 4)
+
+- Usuários autenticados podem atribuir notas de 1 a 5 estrelas a filmes e séries.
+- Cada usuário pode manter uma avaliação e uma resenha por título; novos envios atualizam os registros existentes.
+- O usuário pode editar ou excluir suas próprias contribuições.
+- Visitantes podem consultar a média e as resenhas, mas precisam entrar para publicar.
+- As notas do RuView são independentes das notas exibidas pelo TMDB.
+
+Consulte `docs/ETAPA_4_AVALIACOES_RESENHAS.md` e `docs/APLICAR_ETAPA_4.md`.
 
 ## Observações
 

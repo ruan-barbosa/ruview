@@ -11,6 +11,11 @@ $posterUrl = TmdbService::imageUrl(isset($item['poster_path']) ? (string) $item[
 $backdropUrl = TmdbService::imageUrl(isset($item['backdrop_path']) ? (string) $item['backdrop_path'] : null, 'w780');
 $genres = is_array($item['genres'] ?? null) ? $item['genres'] : [];
 $cast = is_array($item['credits']['cast'] ?? null) ? array_slice($item['credits']['cast'], 0, 8) : [];
+$ratingSummary = is_array($ratingSummary ?? null) ? $ratingSummary : ['total' => 0, 'media' => null];
+$userRating = is_array($userRating ?? null) ? $userRating : null;
+$userReview = is_array($userReview ?? null) ? $userReview : null;
+$reviews = is_array($reviews ?? null) ? $reviews : [];
+$currentUser = is_array($currentUser ?? null) ? $currentUser : null;
 $runtime = null;
 if ($type === 'movie' && !empty($item['runtime'])) {
     $minutes = (int) $item['runtime'];
@@ -92,6 +97,131 @@ if ($type === 'movie' && !empty($item['runtime'])) {
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
+
+            <section class="community-section" id="opinioes" aria-labelledby="community-title">
+                <div class="catalog-results-heading community-heading">
+                    <div>
+                        <span class="eyebrow">OPINIÃO DE QUEM ASSISTIU</span>
+                        <h2 id="community-title">Avaliações e resenhas</h2>
+                    </div>
+                    <span>Contribuições da comunidade RuView</span>
+                </div>
+
+                <?php if (!empty($communityError)): ?>
+                    <div class="catalog-message catalog-message-error" role="alert"><?= $escape($communityError) ?></div>
+                <?php else: ?>
+                    <?php if (!empty($communityActionError)): ?>
+                        <div class="catalog-message catalog-message-error" role="alert"><?= $escape($communityActionError) ?></div>
+                    <?php endif; ?>
+
+                    <div class="community-summary">
+                        <div class="community-score">
+                            <span class="community-score-value">
+                                <?= $ratingSummary['media'] !== null ? number_format((float) $ratingSummary['media'], 1, ',', '.') : '—' ?>
+                            </span>
+                            <span class="community-score-stars" aria-hidden="true">★★★★★</span>
+                            <span class="community-score-caption">Média RuView · <?= (int) $ratingSummary['total'] ?> <?= (int) $ratingSummary['total'] === 1 ? 'avaliação' : 'avaliações' ?></span>
+                        </div>
+                        <p>As notas da comunidade são independentes da avaliação exibida pelo TMDB.</p>
+                    </div>
+
+                    <div class="row g-4 community-grid">
+                        <div class="col-lg-5">
+                            <div class="community-editor-card h-100">
+                                <?php if ($currentUser !== null): ?>
+                                    <span class="eyebrow">SUA CONTRIBUIÇÃO</span>
+                                    <h3>Deixe sua avaliação</h3>
+                                    <form action="/avaliacao/salvar" method="post" class="community-form">
+                                        <input type="hidden" name="_csrf" value="<?= $escape($csrfToken ?? '') ?>">
+                                        <input type="hidden" name="tmdb_id" value="<?= (int) ($item['id'] ?? 0) ?>">
+                                        <input type="hidden" name="tipo_midia" value="<?= $escape($type) ?>">
+                                        <fieldset>
+                                            <legend>Sua nota (de 1 a 5 estrelas)</legend>
+                                            <div class="community-rating-inputs">
+                                                <?php for ($score = 1; $score <= 5; $score++): ?>
+                                                    <label class="community-rating-option">
+                                                        <input type="radio" name="nota" value="<?= $score ?>" required <?= $userRating !== null && (int) $userRating['nota'] === $score ? 'checked' : '' ?>>
+                                                        <span aria-hidden="true">★</span>
+                                                        <span class="visually-hidden"><?= $score ?> <?= $score === 1 ? 'estrela' : 'estrelas' ?></span>
+                                                    </label>
+                                                <?php endfor; ?>
+                                            </div>
+                                        </fieldset>
+                                        <button class="btn btn-primary" type="submit"><?= $userRating !== null ? 'Atualizar avaliação' : 'Enviar avaliação' ?></button>
+                                    </form>
+                                    <?php if ($userRating !== null): ?>
+                                        <form action="/avaliacao/excluir" method="post" class="community-delete-form" onsubmit="return confirm('Deseja remover sua avaliação?');">
+                                            <input type="hidden" name="_csrf" value="<?= $escape($csrfToken ?? '') ?>">
+                                            <input type="hidden" name="tmdb_id" value="<?= (int) ($item['id'] ?? 0) ?>">
+                                            <input type="hidden" name="tipo_midia" value="<?= $escape($type) ?>">
+                                            <button type="submit" class="btn btn-link btn-sm">Excluir minha avaliação</button>
+                                        </form>
+                                    <?php endif; ?>
+
+                                    <div class="community-form-divider"></div>
+                                    <h3><?= $userReview !== null ? 'Edite sua resenha' : 'Escreva uma resenha' ?></h3>
+                                    <form action="/resenha/salvar" method="post" class="community-form">
+                                        <input type="hidden" name="_csrf" value="<?= $escape($csrfToken ?? '') ?>">
+                                        <input type="hidden" name="tmdb_id" value="<?= (int) ($item['id'] ?? 0) ?>">
+                                        <input type="hidden" name="tipo_midia" value="<?= $escape($type) ?>">
+                                        <label for="review-text" class="form-label">Conte o que achou do título</label>
+                                        <textarea id="review-text" name="texto" class="form-control" rows="6" maxlength="5000" required placeholder="Compartilhe sua opinião sem revelar spoilers importantes..."><?= $escape($userReview['texto'] ?? '') ?></textarea>
+                                        <div class="community-form-help">Até 5.000 caracteres. Sua resenha poderá ser editada ou excluída por você.</div>
+                                        <button class="btn btn-primary" type="submit"><?= $userReview !== null ? 'Salvar alterações' : 'Publicar resenha' ?></button>
+                                    </form>
+                                    <?php if ($userReview !== null): ?>
+                                        <form action="/resenha/excluir" method="post" class="community-delete-form" onsubmit="return confirm('Deseja excluir sua resenha?');">
+                                            <input type="hidden" name="_csrf" value="<?= $escape($csrfToken ?? '') ?>">
+                                            <input type="hidden" name="tmdb_id" value="<?= (int) ($item['id'] ?? 0) ?>">
+                                            <input type="hidden" name="tipo_midia" value="<?= $escape($type) ?>">
+                                            <button type="submit" class="btn btn-link btn-sm">Excluir minha resenha</button>
+                                        </form>
+                                    <?php endif; ?>
+                                <?php else: ?>
+                                    <span class="eyebrow">PARTICIPE DA COMUNIDADE</span>
+                                    <h3>O que você achou deste título?</h3>
+                                    <p>Entre na sua conta ou crie um cadastro para avaliar e publicar sua resenha.</p>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a class="btn btn-primary" href="/login">Entrar</a>
+                                        <a class="btn btn-outline-light" href="/cadastro">Criar conta</a>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-7">
+                            <div class="community-reviews-list">
+                                <div class="community-list-heading">
+                                    <h3>Resenhas publicadas</h3>
+                                    <span>As mais recentes</span>
+                                </div>
+                                <?php if ($reviews === []): ?>
+                                    <div class="community-empty-state">
+                                        <span aria-hidden="true">✎</span>
+                                        <strong>Ainda não há resenhas por aqui.</strong>
+                                        <p>Seja a primeira pessoa a compartilhar sua opinião sobre este título.</p>
+                                    </div>
+                                <?php else: ?>
+                                    <?php foreach ($reviews as $review): ?>
+                                        <?php if (!is_array($review)) { continue; } ?>
+                                        <?php $reviewDate = strtotime((string) ($review['atualizado_em'] ?? $review['criado_em'] ?? '')); ?>
+                                        <article class="community-review-card">
+                                            <div class="community-review-meta">
+                                                <strong><?= $escape($review['autor'] ?? 'Usuário RuView') ?></strong>
+                                                <time datetime="<?= $escape($review['atualizado_em'] ?? $review['criado_em'] ?? '') ?>">
+                                                    <?= $reviewDate !== false ? date('d/m/Y', $reviewDate) : 'Data não informada' ?>
+                                                    <?php if (($review['atualizado_em'] ?? '') !== ($review['criado_em'] ?? '')): ?> · editada<?php endif; ?>
+                                                </time>
+                                            </div>
+                                            <p><?= nl2br($escape($review['texto'] ?? '')) ?></p>
+                                        </article>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            </section>
 
             <div class="detail-source-note">Informações e imagens deste título são disponibilizadas pelo <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a>.</div>
         </div>
