@@ -11,6 +11,8 @@ require_once RUVIEW_ROOT . '/app/controllers/AuthController.php';
 require_once RUVIEW_ROOT . '/app/controllers/CatalogController.php';
 require_once RUVIEW_ROOT . '/app/controllers/CommunityController.php';
 require_once RUVIEW_ROOT . '/app/controllers/ListaController.php';
+require_once RUVIEW_ROOT . '/app/controllers/PerfilController.php';
+require_once RUVIEW_ROOT . '/app/controllers/HistoricoController.php';
 
 Session::start();
 
@@ -20,6 +22,8 @@ $authController = new AuthController();
 $catalogController = new CatalogController();
 $communityController = new CommunityController();
 $listaController = new ListaController();
+$perfilController = new PerfilController();
+$historicoController = new HistoricoController();
 
 $router->get('/', [$homeController, 'index']);
 $router->get('/inicio', [$homeController, 'index']);
@@ -27,6 +31,9 @@ $router->get('/sobre', [$homeController, 'about']);
 $router->get('/buscar', [$catalogController, 'search']);
 $router->get('/titulo', [$catalogController, 'detail']);
 $router->get('/minhas-listas', [$listaController, 'index']);
+$router->get('/perfil', [$perfilController, 'index']);
+$router->post('/perfil/atualizar', [$perfilController, 'update']);
+$router->get('/historico', [$historicoController, 'index']);
 
 $router->post('/avaliacao/salvar', [$communityController, 'saveRating']);
 $router->post('/avaliacao/excluir', [$communityController, 'deleteRating']);

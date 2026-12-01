@@ -24,6 +24,7 @@ ruview/
 │       ├── catalog/
 │       ├── home/
 │       ├── lists/
+│       ├── account/
 │       └── layouts/
 ├── config/
 │   ├── config.example.php
@@ -77,10 +78,13 @@ O servidor embutido do PHP é destinado ao desenvolvimento local, não à public
 | GET | `/buscar?q=...&tipo=all` | Busca de filmes e séries no TMDB |
 | GET | `/titulo?id=...&tipo=movie` | Detalhes de um filme (`tipo=tv` para série) |
 | GET | `/minhas-listas` | Listas pessoais do usuário autenticado |
+| GET | `/perfil` | Visualização e edição dos dados da conta autenticada |
+| POST | `/perfil/atualizar` | Atualiza nome e e-mail após confirmação da senha atual |
+| GET | `/historico` | Histórico privado de avaliações, resenhas e itens das listas |
 | POST | `/listas/adicionar` | Adiciona título a uma lista pessoal |
 | POST | `/listas/remover` | Remove título de uma lista pessoal |
 
-A autenticação foi implementada na Etapa 2, o catálogo foi integrado ao TMDB na Etapa 3, as avaliações e resenhas foram implementadas na Etapa 4 e o gerenciamento das listas pessoais foi implementado na Etapa 5. Perfil, histórico consolidado, disponibilidade de streaming e assistente de recomendações permanecem nas próximas etapas.
+A autenticação foi implementada na Etapa 2; o catálogo foi integrado ao TMDB na Etapa 3; as avaliações e resenhas foram implementadas na Etapa 4; as listas pessoais, na Etapa 5; e o perfil e histórico de atividades, na Etapa 6. Disponibilidade de streaming e assistente de recomendações permanecem nas próximas etapas.
 
 ## Testes Cypress
 
@@ -167,3 +171,14 @@ Consulte `docs/ETAPA_4_AVALIACOES_RESENHAS.md` e `docs/APLICAR_ETAPA_4.md`.
 - As listas não dependem de avaliações ou resenhas.
 
 Consulte `docs/ETAPA_5_LISTAS_PESSOAIS.md` e `docs/APLICAR_ETAPA_5.md`.
+
+## Perfil e histórico (Etapa 6)
+
+- `/perfil` exibe nome, e-mail e data de cadastro; permite alterar nome/e-mail após confirmação da senha atual.
+- A atualização valida o formato do e-mail e respeita a unicidade definida no banco.
+- `/historico` reúne avaliações, resenhas e títulos adicionados às listas em ordem cronológica.
+- O histórico é sempre filtrado pelo ID do usuário autenticado; não recebe identificador de usuário pelo navegador.
+- As informações de pôster, título e ano são enriquecidas pelo TMDB. Se o serviço estiver indisponível, os registros continuam visíveis com uma indicação de indisponibilidade.
+- Nenhuma migração SQL é necessária: a etapa utiliza as colunas e tabelas existentes.
+
+Consulte `docs/ETAPA_6_PERFIL_HISTORICO.md` e `docs/APLICAR_ETAPA_6.md`.

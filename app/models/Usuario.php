@@ -42,6 +42,50 @@ final class Usuario
         ];
     }
 
+    /** Retorna dados internos da conta; senha_hash nunca deve chegar à View. */
+    public function buscarPorId(int $idUsuario): ?array
+    {
+        if ($idUsuario < 1) {
+            return null;
+        }
+
+        $stmt = $this->pdo->prepare(
+            'SELECT id_usuario, nome, email, senha_hash, data_cadastro
+             FROM usuario
+             WHERE id_usuario = :id_usuario
+             LIMIT 1'
+        );
+        $stmt->execute([':id_usuario' => $idUsuario]);
+        $usuario = $stmt->fetch();
+
+        if (!is_array($usuario)) {
+            return null;
+        }
+
+        return [
+            'id_usuario' => (int) $usuario['id_usuario'],
+            'nome' => (string) $usuario['nome'],
+            'email' => (string) $usuario['email'],
+            'senha_hash' => (string) $usuario['senha_hash'],
+            'data_cadastro' => (string) $usuario['data_cadastro'],
+        ];
+    }
+
+    /** Atualiza apenas os dados de identificação editáveis da conta. */
+    public function atualizarPerfil(int $idUsuario, string $nome, string $email): void
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE usuario
+             SET nome = :nome, email = :email
+             WHERE id_usuario = :id_usuario'
+        );
+        $stmt->execute([
+            ':nome' => $nome,
+            ':email' => $email,
+            ':id_usuario' => $idUsuario,
+        ]);
+    }
+
     public function atualizarHashSenha(int $idUsuario, string $senhaHash): void
     {
         $stmt = $this->pdo->prepare(
