@@ -16,6 +16,8 @@ $userRating = is_array($userRating ?? null) ? $userRating : null;
 $userReview = is_array($userReview ?? null) ? $userReview : null;
 $reviews = is_array($reviews ?? null) ? $reviews : [];
 $currentUser = is_array($currentUser ?? null) ? $currentUser : null;
+$listCategories = is_array($listCategories ?? null) ? $listCategories : [];
+$listMemberships = is_array($listMemberships ?? null) ? $listMemberships : [];
 $runtime = null;
 if ($type === 'movie' && !empty($item['runtime'])) {
     $minutes = (int) $item['runtime'];
@@ -78,6 +80,64 @@ if ($type === 'movie' && !empty($item['runtime'])) {
 
     <section class="detail-extra-section section-space">
         <div class="container">
+            <section class="personal-lists-section" id="listas" aria-labelledby="personal-lists-title">
+                <div class="catalog-results-heading community-heading">
+                    <div>
+                        <span class="eyebrow">ORGANIZE SUA COLEÇÃO</span>
+                        <h2 id="personal-lists-title">Suas listas</h2>
+                    </div>
+                    <?php if ($currentUser !== null): ?>
+                        <a class="text-link" href="/minhas-listas">Ver todas as listas →</a>
+                    <?php endif; ?>
+                </div>
+
+                <?php if (!empty($listMessage)): ?>
+                    <div class="catalog-message" role="status"><?= $escape($listMessage) ?></div>
+                <?php endif; ?>
+                <?php if (!empty($listActionError)): ?>
+                    <div class="catalog-message catalog-message-error" role="alert"><?= $escape($listActionError) ?></div>
+                <?php endif; ?>
+                <?php if (!empty($listError)): ?>
+                    <div class="catalog-message catalog-message-error" role="alert"><?= $escape($listError) ?></div>
+                <?php endif; ?>
+
+                <?php if ($currentUser !== null): ?>
+                    <div class="row g-3 personal-list-actions">
+                        <?php foreach ($listCategories as $categoryValue => $category): ?>
+                            <?php $isInList = !empty($listMemberships[$categoryValue]); ?>
+                            <div class="col-md-4">
+                                <article class="personal-list-action-card h-100 <?= $isInList ? 'is-saved' : '' ?>">
+                                    <div class="personal-list-action-icon" aria-hidden="true"><?= $escape($category['icone']) ?></div>
+                                    <h3><?= $escape($category['nome']) ?></h3>
+                                    <p><?= $escape($category['descricao']) ?></p>
+                                    <form action="<?= $isInList ? '/listas/remover' : '/listas/adicionar' ?>" method="post">
+                                        <input type="hidden" name="_csrf" value="<?= $escape($csrfToken ?? '') ?>">
+                                        <input type="hidden" name="tmdb_id" value="<?= (int) ($item['id'] ?? 0) ?>">
+                                        <input type="hidden" name="tipo_midia" value="<?= $escape($type) ?>">
+                                        <input type="hidden" name="categoria" value="<?= $escape($category['slug']) ?>">
+                                        <input type="hidden" name="retorno" value="titulo">
+                                        <button class="btn <?= $isInList ? 'btn-outline-light' : 'btn-primary' ?> btn-sm" type="submit">
+                                            <?= $isInList ? 'Remover da lista' : 'Adicionar à lista' ?>
+                                        </button>
+                                    </form>
+                                    <?php if ($isInList): ?>
+                                        <span class="personal-list-saved-label">Este título já está aqui</span>
+                                    <?php endif; ?>
+                                </article>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php else: ?>
+                    <div class="personal-list-login-card">
+                        <div>
+                            <strong>Guarde este título nas suas listas.</strong>
+                            <p>Entre na sua conta para organizar favoritos, próximos títulos e o que já assistiu.</p>
+                        </div>
+                        <a class="btn btn-primary btn-sm" href="/login">Entrar na conta</a>
+                    </div>
+                <?php endif; ?>
+            </section>
+
             <?php if ($cast !== []): ?>
                 <div class="catalog-results-heading"><h2>Elenco principal</h2><span>Informações do TMDB</span></div>
                 <div class="row g-3 cast-grid">

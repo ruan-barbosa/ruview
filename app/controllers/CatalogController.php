@@ -6,6 +6,7 @@ require_once dirname(__DIR__) . '/core/Database.php';
 require_once dirname(__DIR__) . '/core/Session.php';
 require_once dirname(__DIR__) . '/models/Avaliacao.php';
 require_once dirname(__DIR__) . '/models/Resenha.php';
+require_once dirname(__DIR__) . '/models/ListaPessoal.php';
 require_once dirname(__DIR__) . '/services/TmdbService.php';
 
 /** Apresenta resultados de busca e detalhes de filmes e séries. */
@@ -78,11 +79,25 @@ final class CatalogController extends Controller
         }
 
         $title = $item['title'] ?? $item['name'] ?? 'Título';
+        $currentUser = Session::user();
         $ratingSummary = ['total' => 0, 'media' => null];
         $userRating = null;
         $userReview = null;
         $reviews = [];
         $communityError = null;
+        $listCategories = ListaPessoal::categorias();
+        $listMemberships = array_fill_keys(array_keys($listCategories), false);
+        $listError = null;
+
+        if ($item !== null && $currentUser !== null) {
+            try {
+                $listModel = new ListaPessoal(Database::getConnection());
+                $listMemberships = $listModel->categoriasDoTitulo($currentUser['id'], (int) $id, $type);
+            } catch (Throwable $exception) {
+                error_log('[RuView] Erro ao consultar as listas do usuário: ' . $exception->getMessage());
+                $listError = 'Não foi possível consultar suas listas neste momento.';
+            }
+        }
 
         if ($item !== null) {
             try {
@@ -90,7 +105,6 @@ final class CatalogController extends Controller
                 $ratingModel = new Avaliacao($pdo);
                 $reviewModel = new Resenha($pdo);
                 $ratingSummary = $ratingModel->resumoPorTitulo((int) $id, $type);
-                $currentUser = Session::user();
                 if ($currentUser !== null) {
                     $userRating = $ratingModel->buscarDoUsuario($currentUser['id'], (int) $id, $type);
                     $userReview = $reviewModel->buscarDoUsuario($currentUser['id'], (int) $id, $type);
@@ -116,6 +130,11 @@ final class CatalogController extends Controller
             'userReview' => $userReview,
             'reviews' => $reviews,
             'communityError' => $communityError,
+            'listCategories' => $listCategories,
+            'listMemberships' => $listMemberships,
+            'listError' => $listError,
+            'listMessage' => Session::consumeFlash('list_message'),
+            'listActionError' => Session::consumeFlash('list_error'),
             'message' => Session::consumeFlash('catalog_message'),
             'communityActionError' => Session::consumeFlash('catalog_error'),
         ]);

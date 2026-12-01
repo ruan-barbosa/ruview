@@ -92,6 +92,21 @@ final class TmdbService
         ]);
     }
 
+    /** Busca apenas os dados básicos de um título salvo em uma lista pessoal.
+     *  Evita carregar elenco e créditos em cada cartão da página de listas.
+     *  @return array<string, mixed>
+     */
+    public function getListItemDetails(int $id, string $type): array
+    {
+        if ($id < 1 || !in_array($type, ['movie', 'tv'], true)) {
+            throw new InvalidArgumentException('Identificador ou tipo de mídia inválido.');
+        }
+
+        return $this->get('/' . $type . '/' . $id, [
+            'language' => 'pt-BR',
+        ]);
+    }
+
     public static function imageUrl(?string $path, string $size = 'w500'): ?string
     {
         if ($path === null || $path === '' || $path[0] !== '/') {

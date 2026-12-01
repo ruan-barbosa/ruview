@@ -23,6 +23,7 @@ ruview/
 │       ├── errors/
 │       ├── catalog/
 │       ├── home/
+│       ├── lists/
 │       └── layouts/
 ├── config/
 │   ├── config.example.php
@@ -75,8 +76,11 @@ O servidor embutido do PHP é destinado ao desenvolvimento local, não à public
 | POST | `/logout` | Encerramento da sessão |
 | GET | `/buscar?q=...&tipo=all` | Busca de filmes e séries no TMDB |
 | GET | `/titulo?id=...&tipo=movie` | Detalhes de um filme (`tipo=tv` para série) |
+| GET | `/minhas-listas` | Listas pessoais do usuário autenticado |
+| POST | `/listas/adicionar` | Adiciona título a uma lista pessoal |
+| POST | `/listas/remover` | Remove título de uma lista pessoal |
 
-A autenticação foi implementada na Etapa 2 e o catálogo integrado ao TMDB na Etapa 3. Avaliações e resenhas são implementadas na Etapa 4. Listas pessoais, perfil, disponibilidade de streaming e assistente de recomendações serão desenvolvidos nas próximas etapas.
+A autenticação foi implementada na Etapa 2, o catálogo foi integrado ao TMDB na Etapa 3, as avaliações e resenhas foram implementadas na Etapa 4 e o gerenciamento das listas pessoais foi implementado na Etapa 5. Perfil, histórico consolidado, disponibilidade de streaming e assistente de recomendações permanecem nas próximas etapas.
 
 ## Testes Cypress
 
@@ -93,7 +97,7 @@ Para abrir a interface interativa do Cypress:
 npm run open
 ```
 
-Os testes atuais verificam a apresentação inicial, a navegação, formulários de autenticação e catálogo, filtros de busca e respostas 404. Os testes que gravam usuários dependem de um banco de testes configurado.
+Os testes atuais verificam a apresentação inicial, a navegação, formulários de autenticação e catálogo, filtros de busca, respostas 404 e o bloqueio de acesso não autenticado às rotas de listas. Os testes que gravam dados dependem de um banco de testes configurado.
 
 ## Autenticação (Etapa 2)
 
@@ -127,7 +131,7 @@ Nunca coloque o token em JavaScript, HTML, arquivos públicos ou no Git. A confi
 
 | Método | Caminho | Descrição |
 |---|---|---|
-| GET | `/buscar` | Formulário de busca | 
+| GET | `/buscar` | Formulário de busca |
 | GET | `/buscar?q=...&tipo=all` | Busca de filmes e séries |
 | GET | `/titulo?id=...&tipo=movie` | Detalhes de um filme; use `tipo=tv` para séries |
 
@@ -151,3 +155,15 @@ Consulte `docs/ETAPA_4_AVALIACOES_RESENHAS.md` e `docs/APLICAR_ETAPA_4.md`.
 - A classe `Database` abre a conexão PDO apenas quando for chamada. A página inicial não depende do banco.
 - O cadastro cria o usuário e suas três listas padrão (`FAVORITOS`, `QUERO_ASSISTIR`, `JA_ASSISTIDOS`) dentro de uma única transação.
 - As chaves do TMDB e do provedor de IA deverão permanecer no servidor, fora do JavaScript público.
+
+
+## Listas pessoais (Etapa 5)
+
+- Cada usuário possui as listas padrão Favoritos, Quero Assistir e Já Assistidos.
+- Na página de detalhes, o usuário autenticado pode adicionar ou remover o título de cada lista.
+- A página `/minhas-listas` mostra as quantidades e os títulos de uma categoria por vez, com paginação.
+- As operações usam POST e token CSRF. O usuário da sessão determina a titularidade; não se aceita `id_usuario` ou `id_lista` enviados pelo navegador.
+- O banco impede repetição do mesmo título dentro da mesma lista. O mesmo título pode estar em categorias diferentes.
+- As listas não dependem de avaliações ou resenhas.
+
+Consulte `docs/ETAPA_5_LISTAS_PESSOAIS.md` e `docs/APLICAR_ETAPA_5.md`.

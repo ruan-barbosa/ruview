@@ -10,6 +10,7 @@ require_once RUVIEW_ROOT . '/app/controllers/HomeController.php';
 require_once RUVIEW_ROOT . '/app/controllers/AuthController.php';
 require_once RUVIEW_ROOT . '/app/controllers/CatalogController.php';
 require_once RUVIEW_ROOT . '/app/controllers/CommunityController.php';
+require_once RUVIEW_ROOT . '/app/controllers/ListaController.php';
 
 Session::start();
 
@@ -18,17 +19,22 @@ $homeController = new HomeController();
 $authController = new AuthController();
 $catalogController = new CatalogController();
 $communityController = new CommunityController();
+$listaController = new ListaController();
 
 $router->get('/', [$homeController, 'index']);
 $router->get('/inicio', [$homeController, 'index']);
 $router->get('/sobre', [$homeController, 'about']);
 $router->get('/buscar', [$catalogController, 'search']);
 $router->get('/titulo', [$catalogController, 'detail']);
+$router->get('/minhas-listas', [$listaController, 'index']);
 
 $router->post('/avaliacao/salvar', [$communityController, 'saveRating']);
 $router->post('/avaliacao/excluir', [$communityController, 'deleteRating']);
 $router->post('/resenha/salvar', [$communityController, 'saveReview']);
 $router->post('/resenha/excluir', [$communityController, 'deleteReview']);
+
+$router->post('/listas/adicionar', [$listaController, 'add']);
+$router->post('/listas/remover', [$listaController, 'remove']);
 
 $router->get('/cadastro', [$authController, 'showRegister']);
 $router->post('/cadastro', [$authController, 'register']);
