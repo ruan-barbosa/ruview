@@ -7,6 +7,9 @@ describe('RuView — catálogo como página inicial', () => {
     cy.title().should('contain', 'Catálogo de filmes e séries');
     cy.contains('h1', 'Descubra sua').should('be.visible');
     cy.get('form.catalog-home-search[role="search"]').should('be.visible');
+    cy.get('.catalog-home-heading .eyebrow').should('not.exist');
+    cy.get('.catalog-home-search-icon svg').should('be.visible');
+    cy.get('.catalog-home-search button').should('have.text', 'Pesquisar');
     cy.get('#home-catalog-query').should('be.visible');
     cy.get('.catalog-category-tabs').within(() => {
       cy.contains('Todos').should('be.visible');
@@ -34,6 +37,8 @@ describe('RuView — catálogo como página inicial', () => {
     cy.get('nav').contains('Sobre').click();
     cy.location('pathname').should('eq', '/sobre');
     cy.contains('h1', 'Conheça o RuView.').should('be.visible');
+    cy.contains('Consultar logos e orientações oficiais do TMDB').should('not.exist');
+    cy.contains('Conheça os recursos').should('not.exist');
   });
 
   it('exibe uma página 404 para endereços inexistentes', () => {

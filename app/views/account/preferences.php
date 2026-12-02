@@ -70,7 +70,7 @@ $renderGenres = static function (array $genres, array $selected, string $fieldNa
         <div class="preferences-privacy-note">
             <strong>Como as preferências são usadas?</strong>
             <p>Elas ficam vinculadas à sua conta no RuView. Quando você marcar a opção de personalização no chatbot, o sistema enviará ao Gemini somente um resumo dos gêneros escolhidos e indicadores agregados de avaliações e listas. Nome, e-mail, senha, textos de resenhas e identificadores da conta não são enviados.</p>
-            <a href="/assistente">Ir para o RuView AI →</a>
+            <a href="/assistente">Ir para o RuView AI</a>
         </div>
     </div>
 </section>

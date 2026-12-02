@@ -10,18 +10,22 @@ $selectedFilters = ['q' => $query, 'tipo' => $selectedType, 'genero' => $selecte
 <section class="catalog-home-section">
     <div class="container">
         <div class="catalog-home-heading">
-            <span class="eyebrow"><span class="eyebrow-dot"></span> CATÁLOGO RUVIEW</span>
             <h1>Descubra sua <span>próxima história.</span></h1>
             <p>Pesquise filmes e séries, explore gêneros e encontre algo novo para assistir.</p>
         </div>
 
         <form class="catalog-home-search" action="/" method="get" role="search">
             <label class="visually-hidden" for="home-catalog-query">Pesquisar filmes e séries</label>
-            <span class="catalog-home-search-icon" aria-hidden="true">⌕</span>
+            <span class="catalog-home-search-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                    <circle cx="10.8" cy="10.8" r="6.6"></circle>
+                    <path d="m16 16 4.2 4.2"></path>
+                </svg>
+            </span>
             <input type="search" id="home-catalog-query" name="q" maxlength="120" value="<?= $escape($query) ?>" placeholder="Qual história você quer encontrar?">
             <input type="hidden" name="tipo" value="<?= $escape($selectedType) ?>">
             <input type="hidden" name="genero" value="<?= $escape($selectedGenre) ?>">
-            <button class="btn btn-primary" type="submit">Pesquisar <span aria-hidden="true">→</span></button>
+            <button class="btn btn-primary" type="submit">Pesquisar</button>
         </form>
 
         <div class="catalog-home-filter-bar">
@@ -107,7 +111,12 @@ $selectedFilters = ['q' => $query, 'tipo' => $selectedType, 'genero' => $selecte
             </div>
         <?php elseif ($catalogError === null): ?>
             <div class="catalog-home-empty">
-                <span class="catalog-home-empty-icon" aria-hidden="true">⌕</span>
+                <span class="catalog-home-empty-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <circle cx="10.8" cy="10.8" r="6.6"></circle>
+                        <path d="m16 16 4.2 4.2"></path>
+                    </svg>
+                </span>
                 <h3><?= $query !== '' || $selectedGenre !== '' ? 'Nenhum título encontrado' : 'Nenhum título disponível no momento' ?></h3>
                 <p><?= $query !== '' ? 'Tente outro termo ou remova algum filtro para ampliar os resultados.' : 'Tente alterar a categoria ou o gênero para explorar outras opções.' ?></p>
                 <a class="btn btn-outline-light btn-sm" href="/">Limpar filtros</a>

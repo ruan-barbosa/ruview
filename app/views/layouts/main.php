@@ -15,10 +15,10 @@ $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOT
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
-    <link rel="stylesheet" href="/public/assets/css/app.css">
-    <link rel="stylesheet" href="/public/assets/css/streaming.css">
-    <link rel="stylesheet" href="/public/assets/css/assistant.css">
-    <link rel="stylesheet" href="/public/assets/css/preferences.css">
+    <link rel="stylesheet" href="/public/assets/css/app.css?v=20261202-2">
+    <link rel="stylesheet" href="/public/assets/css/streaming.css?v=20261202-2">
+    <link rel="stylesheet" href="/public/assets/css/assistant.css?v=20261202-2">
+    <link rel="stylesheet" href="/public/assets/css/preferences.css?v=20261202-2">
 </head>
 <body>
 <header class="site-header">

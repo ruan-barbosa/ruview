@@ -77,7 +77,7 @@ $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOT
                 <span id="assistant-char-count">0/1200</span>
                 <span>As mensagens não são salvas no histórico da sua conta.</span>
             </div>
-            <p class="assistant-disclaimer">As sugestões são informativas e podem precisar de confirmação no catálogo do TMDB. No nível gratuito do Gemini, o conteúdo enviado pode ser usado pelo Google para melhorar seus produtos. A personalização é opcional e só envia o resumo agregado quando marcada. Não envie senhas ou informações sensíveis.</p>
+            <p class="assistant-disclaimer">As sugestões são informativas e podem precisar de confirmação no catálogo do TMDB. A personalização é opcional e só envia o resumo agregado quando marcada. Não envie senhas ou informações sensíveis.</p>
             <div class="assistant-status" id="assistant-status" role="status" aria-live="polite"></div>
         </section>
     </div>
