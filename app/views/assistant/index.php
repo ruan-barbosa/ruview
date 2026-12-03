@@ -70,7 +70,7 @@ $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOT
                     <?= empty($assistantConfigured) ? 'disabled' : '' ?>
                 ></textarea>
                 <button class="btn btn-primary assistant-send-button" id="assistant-send" type="submit" <?= empty($assistantConfigured) ? 'disabled' : '' ?>>
-                    <span>Enviar</span><span aria-hidden="true">➤</span>
+                    <span>Enviar</span>
                 </button>
             </form>
             <div class="assistant-composer-footer">

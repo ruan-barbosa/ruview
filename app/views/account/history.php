@@ -17,7 +17,6 @@ $categoryLabels = [
 ?>
 <section class="account-page section-space">
     <div class="container">
-        <a class="account-back-link" href="/perfil">← Voltar ao perfil</a>
         <header class="account-page-heading">
             <span class="eyebrow"><span class="eyebrow-dot"></span> MINHA CONTA</span>
             <h1>Meu <span>histórico</span></h1>
@@ -95,13 +94,13 @@ $categoryLabels = [
             <?php if ($totalPages > 1): ?>
                 <nav class="history-pagination" aria-label="Paginação do histórico">
                     <?php if ($currentPage > 1): ?>
-                        <a class="btn btn-ghost btn-sm" href="/historico?pagina=<?= $currentPage - 1 ?>">← Anterior</a>
+                        <a class="btn btn-ghost btn-sm" href="/historico?pagina=<?= $currentPage - 1 ?>">Anterior</a>
                     <?php else: ?>
                         <span></span>
                     <?php endif; ?>
                     <span>Página <?= (int) $currentPage ?> de <?= (int) $totalPages ?></span>
                     <?php if ($currentPage < $totalPages): ?>
-                        <a class="btn btn-ghost btn-sm" href="/historico?pagina=<?= $currentPage + 1 ?>">Próxima →</a>
+                        <a class="btn btn-ghost btn-sm" href="/historico?pagina=<?= $currentPage + 1 ?>">Próxima</a>
                     <?php else: ?>
                         <span></span>
                     <?php endif; ?>

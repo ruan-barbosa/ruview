@@ -22,7 +22,6 @@ $renderGenres = static function (array $genres, array $selected, string $fieldNa
 ?>
 <section class="account-page section-space">
     <div class="container narrow-container">
-        <a class="account-back-link" href="/perfil">← Voltar ao perfil</a>
         <header class="account-page-heading">
             <span class="eyebrow"><span class="eyebrow-dot"></span> PERSONALIZAÇÃO</span>
             <h1>Minhas <span>preferências</span></h1>

@@ -119,13 +119,13 @@ $totalItems = max(0, (int) ($totalItems ?? 0));
             <?php if ($totalPages > 1): ?>
                 <nav class="lists-pagination" aria-label="Paginação da lista">
                     <?php if ($currentPage > 1): ?>
-                        <a class="btn btn-outline-light btn-sm" href="/minhas-listas?categoria=<?= $escape($selectedSlug) ?>&amp;pagina=<?= $currentPage - 1 ?>">← Anterior</a>
+                        <a class="btn btn-outline-light btn-sm" href="/minhas-listas?categoria=<?= $escape($selectedSlug) ?>&amp;pagina=<?= $currentPage - 1 ?>">Anterior</a>
                     <?php else: ?>
                         <span></span>
                     <?php endif; ?>
                     <span><?= $currentPage ?> / <?= $totalPages ?></span>
                     <?php if ($currentPage < $totalPages): ?>
-                        <a class="btn btn-outline-light btn-sm" href="/minhas-listas?categoria=<?= $escape($selectedSlug) ?>&amp;pagina=<?= $currentPage + 1 ?>">Próxima →</a>
+                        <a class="btn btn-outline-light btn-sm" href="/minhas-listas?categoria=<?= $escape($selectedSlug) ?>&amp;pagina=<?= $currentPage + 1 ?>">Próxima</a>
                     <?php else: ?>
                         <span></span>
                     <?php endif; ?>

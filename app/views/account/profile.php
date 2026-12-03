@@ -7,7 +7,6 @@ $dataCadastroFormatada = $dataCadastro !== false ? $dataCadastro->format('d/m/Y'
 ?>
 <section class="account-page section-space">
     <div class="container narrow-container">
-        <a class="account-back-link" href="/">← Voltar ao início</a>
         <header class="account-page-heading">
             <span class="eyebrow"><span class="eyebrow-dot"></span> MINHA CONTA</span>
             <h1>Meu <span>perfil</span></h1>

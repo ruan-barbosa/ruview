@@ -32,7 +32,7 @@
                     <input class="form-control" type="password" id="confirmar_senha" name="confirmar_senha" minlength="8" maxlength="72" autocomplete="new-password" required>
                 </div>
 
-                <button class="btn btn-primary btn-lg w-100" type="submit">Criar minha conta <span aria-hidden="true">→</span></button>
+                <button class="btn btn-primary btn-lg w-100" type="submit">Criar minha conta</button>
             </form>
 
             <p class="auth-switch">Já possui uma conta? <a href="/login">Entre por aqui</a>.</p>

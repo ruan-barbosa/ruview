@@ -15,7 +15,9 @@ $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOT
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
-    <link rel="stylesheet" href="/public/assets/css/app.css?v=20261202-2">
+    <link rel="icon" type="image/png" sizes="64x64" href="/public/assets/img/favicon-ruview.png?v=20261203-1">
+    <link rel="shortcut icon" href="/public/assets/img/favicon.ico?v=20261203-1">
+    <link rel="stylesheet" href="/public/assets/css/app.css?v=20261203-2">
     <link rel="stylesheet" href="/public/assets/css/streaming.css?v=20261202-2">
     <link rel="stylesheet" href="/public/assets/css/assistant.css?v=20261202-2">
     <link rel="stylesheet" href="/public/assets/css/preferences.css?v=20261202-2">
@@ -24,7 +26,8 @@ $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOT
 <header class="site-header">
     <nav class="navbar navbar-expand-lg navbar-dark container py-3" aria-label="Navegação principal">
         <a class="navbar-brand brand-mark" href="/" aria-label="RuView - início">
-            <span class="brand-symbol">R</span><span>ru<span class="brand-accent">view</span></span>
+            <img class="brand-symbol-image" src="/public/assets/img/ruview-mark.png?v=20261203-1" alt="" width="38" height="38" aria-hidden="true">
+            <span>ru<span class="brand-accent">view</span></span>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Abrir menu">
             <span class="navbar-toggler-icon"></span>

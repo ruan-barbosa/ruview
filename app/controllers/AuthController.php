@@ -163,7 +163,6 @@ final class AuthController extends Controller
         }
 
         Session::login($usuario['id_usuario'], $usuario['nome'], $usuario['email']);
-        Session::flash('auth_message', 'Login realizado com sucesso.');
         $this->redirect('/');
     }
 

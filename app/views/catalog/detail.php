@@ -56,7 +56,6 @@ if ($type === 'movie' && !empty($item['runtime'])) {
             <span class="eyebrow">CATÁLOGO RUVIEW</span>
             <h1>Não foi possível abrir este <span>título.</span></h1>
             <p><?= $escape($error ?? 'O título não está disponível.') ?></p>
-            <a class="btn btn-primary" href="/buscar">Voltar para a busca</a>
         </div>
     </section>
 <?php else: ?>
@@ -66,7 +65,6 @@ if ($type === 'movie' && !empty($item['runtime'])) {
         <?php endif; ?>
         <div class="detail-backdrop-shade"></div>
         <div class="container detail-hero-content">
-            <a class="detail-back-link" href="/buscar">← Voltar para a busca</a>
             <div class="detail-main-grid">
                 <div class="detail-poster-wrap">
                     <?php if ($posterUrl !== null): ?>
@@ -111,7 +109,7 @@ if ($type === 'movie' && !empty($item['runtime'])) {
                         <h2 id="personal-lists-title">Suas listas</h2>
                     </div>
                     <?php if ($currentUser !== null): ?>
-                        <a class="text-link" href="/minhas-listas">Ver todas as listas →</a>
+                        <a class="text-link" href="/minhas-listas">Ver todas as listas</a>
                     <?php endif; ?>
                 </div>
 

@@ -21,7 +21,7 @@
                     <input class="form-control" type="password" id="senha" name="senha" autocomplete="current-password" required>
                 </div>
 
-                <button class="btn btn-primary btn-lg w-100" type="submit">Entrar <span aria-hidden="true">→</span></button>
+                <button class="btn btn-primary btn-lg w-100" type="submit">Entrar</button>
             </form>
 
             <p class="auth-switch">Ainda não tem uma conta? <a href="/cadastro">Cadastre-se</a>.</p>
