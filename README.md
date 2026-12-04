@@ -1,254 +1,239 @@
 # RuView
 
-Plataforma web de descoberta, avaliação e recomendação de filmes e séries.
+Plataforma web para descobrir, pesquisar, avaliar e organizar filmes e séries. O RuView reúne informações de títulos fornecidas pelo TMDB, avaliações e resenhas da comunidade, listas pessoais, preferências de gêneros e um assistente de recomendações com inteligência artificial.
+
+## Funcionalidades
+
+- **Catálogo:** página inicial com títulos em alta, pesquisa e filtros por filmes, séries e gênero.
+- **Detalhes dos títulos:** sinopse, gêneros, data de lançamento, avaliação e elenco, conforme os dados disponíveis no TMDB.
+- **Disponibilidade em streaming:** consulta de serviços de assinatura, aluguel, compra e opções gratuitas por região, quando esses dados são fornecidos pelo TMDB.
+- **Contas de usuário:** cadastro, login, logout e edição de nome e e-mail.
+- **Avaliações e resenhas:** usuários autenticados podem avaliar títulos de 1 a 5 estrelas e publicar, editar ou excluir suas próprias resenhas.
+- **Listas pessoais:** cada conta possui as categorias Favoritos, Quero Assistir e Já Assistidos.
+- **Histórico:** consulta privada das avaliações, resenhas e inclusões em listas realizadas pela conta.
+- **Preferências:** seleção de até oito gêneros de filmes e oito gêneros de séries.
+- **RuView AI:** assistente conversacional que sugere filmes e séries com base no pedido do usuário. A personalização com preferências e dados agregados da conta é opcional e desativada por padrão.
+
+As sugestões do assistente são informativas e podem precisar de confirmação na busca do catálogo. O RuView não reproduz, aluga nem vende filmes ou séries.
 
 ## Tecnologias
 
-- PHP com PDO
-- MariaDB / MySQL
+- PHP 8.0 ou superior
+- PDO e MySQL (`pdo_mysql`)
+- MySQL ou MariaDB
 - HTML5, CSS3 e JavaScript
-- Bootstrap 5.3.9 via CDN
-- Cypress para testes de interface
+- Bootstrap 5.3.9 por CDN
+- Google Fonts (DM Sans e Space Grotesk)
+- APIs do [TMDB](https://www.themoviedb.org/) e da [Gemini](https://ai.google.dev/)
+- Cypress para testes de interface e navegação
 
-## Estrutura
+Para chamadas HTTP às APIs, o PHP utiliza cURL quando disponível ou `allow_url_fopen` como alternativa. É necessário permitir conexões HTTPS de saída para o TMDB e, quando o assistente for utilizado, para a API Gemini.
+
+## Estrutura do projeto
 
 ```text
 ruview/
 ├── app/
-│   ├── controllers/
-│   ├── core/
-│   ├── models/
-│   ├── services/
-│   └── views/
-│       ├── errors/
-│       ├── catalog/
-│       ├── home/
-│       ├── lists/
-│       ├── account/
-│       └── layouts/
+│   ├── controllers/   # Controladores das rotas
+│   ├── core/          # Roteador, conexão PDO, sessão e controller base
+│   ├── models/        # Acesso e regras dos dados do usuário
+│   ├── services/      # Integrações TMDB, Gemini e contexto de recomendações
+│   └── views/         # Telas organizadas por funcionalidade
 ├── config/
 │   ├── config.example.php
-│   └── config.php          # criar localmente; não versionar
+│   └── config.php     # Criado localmente; não versionar
 ├── cypress/
-│   └── e2e/
+│   ├── e2e/           # Testes de interface e navegação
+│   ├── fixtures/
+│   └── support/
 ├── database/
-├── docs/
+│   └── script_ruview.sql
+├── docs/              # Requisitos e diagramas do projeto
 ├── public/
-│   └── assets/css/
-├── index.php
-├── router.php
-└── .htaccess
+│   ├── assets/
+│   │   ├── css/
+│   │   ├── img/
+│   │   └── js/
+│   └── index.php      # Front controller
+├── tests/             # Testes isolados dos serviços
+├── index.php          # Entrada da aplicação na raiz do domínio
+├── router.php         # Auxiliar para servidor PHP local
+├── .htaccess
+├── cypress.config.js
+├── package.json
+└── README.md
 ```
+
+## Banco de dados
+
+O esquema está em `database/script_ruview.sql`. Ele cria as tabelas da aplicação no banco que estiver selecionado; não cria o banco de dados em si.
+
+O script define as seguintes tabelas:
+
+- `usuario`: contas, e-mail e hash da senha.
+- `lista_pessoal`: categorias de listas pertencentes a cada usuário.
+- `item_lista`: filmes e séries adicionados às listas.
+- `avaliacao`: notas atribuídas pelos usuários.
+- `resenha`: textos publicados pelos usuários.
+- `preferencia_usuario`: gêneros preferidos por tipo de mídia.
+
+### Preparar o banco
+
+1. Crie um banco MySQL/MariaDB com codificação `utf8mb4`.
+2. Selecione esse banco no phpMyAdmin e importe `database/script_ruview.sql`.
+3. Anote o host, a porta, o nome do banco, o usuário e a senha para configurar a aplicação.
+
+Não é necessário executar migrações adicionais para as funcionalidades descritas neste README quando o banco foi criado a partir do script atual.
+
+## Configuração
+
+1. Copie `config/config.example.php` para `config/config.php`.
+2. Preencha as configurações do banco de dados.
+3. Informe o token de leitura da API do TMDB em `tmdb.read_access_token`.
+4. Para habilitar o assistente, informe a chave da Gemini API em `gemini.api_key` e mantenha ou ajuste o modelo em `gemini.model`.
+
+Exemplo da estrutura esperada:
+
+```php
+<?php
+return [
+    'database' => [
+        'host' => 'HOST_DO_BANCO',
+        'port' => 3306,
+        'dbname' => 'NOME_DO_BANCO',
+        'username' => 'USUARIO_DO_BANCO',
+        'password' => 'SENHA_DO_BANCO',
+        'charset' => 'utf8mb4',
+    ],
+    'tmdb' => [
+        'read_access_token' => 'TOKEN_DE_LEITURA_TMDB',
+    ],
+    'gemini' => [
+        'api_key' => 'CHAVE_GEMINI',
+        'model' => 'gemini-3.8-flash',
+    ],
+];
+```
+
+O serviço Gemini também aceita a variável de ambiente `GEMINI_API_KEY` como alternativa à chave definida no arquivo de configuração.
+
+**Importante:** `config/config.php` contém credenciais e não deve ser enviado ao GitHub nem incluído em pacotes públicos. As chaves do TMDB e da Gemini são utilizadas pelo PHP no servidor; não as coloque em HTML, CSS ou JavaScript.
+
+O catálogo depende da configuração válida do TMDB. O RuView AI depende da configuração da Gemini. As páginas que consultam ou armazenam dados de contas também precisam de uma conexão válida com o banco.
 
 ## Executar localmente
 
-1. Tenha PHP 8.0 ou superior com as extensões PDO e pdo_mysql habilitadas.
-2. Tenha um servidor MariaDB/MySQL disponível e o banco RuView criado.
-3. Copie `config/config.example.php` para `config/config.php`.
-4. Preencha host, nome do banco, usuário e senha em `config/config.php`.
-5. No terminal, entre na pasta raiz do projeto e execute:
+Requisitos locais: PHP 8.0 ou superior com `pdo_mysql`, banco MySQL/MariaDB configurado e as credenciais preenchidas em `config/config.php`.
 
-```bash
-php -S 127.0.0.1:8000 router.php
-```
+1. Abra um terminal na pasta raiz do projeto.
+2. Inicie o servidor embutido do PHP:
 
-6. Acesse `http://127.0.0.1:8000`.
+   ```bash
+   php -S 127.0.0.1:8000 router.php
+   ```
 
-O servidor embutido do PHP é destinado ao desenvolvimento local, não à publicação em produção.
+3. Acesse [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
-## Publicar na InfinityFree
+O servidor embutido do PHP é destinado ao desenvolvimento e aos testes locais, não à hospedagem de produção.
 
-1. Envie o conteúdo da raiz do projeto para a pasta `htdocs` vinculada ao domínio.
-2. Mantenha `app`, `config`, `database` e `docs` fora da pasta `public`, conforme a estrutura acima.
-3. Envie o `.htaccess` da raiz do projeto. Ele direciona rotas amigáveis para `index.php` e bloqueia acesso HTTP direto às pastas internas.
-4. Configure `config/config.php` com os dados MySQL exibidos no painel InfinityFree. O hostname não é `localhost`.
-5. Não publique `config/config.php` em repositórios ou pacotes compartilhados.
+## Rotas da aplicação
 
-## Rotas principais
+As rotas são registradas em `public/index.php`. As páginas privadas exigem uma sessão autenticada; as rotas de alteração de dados utilizam requisições POST e validação CSRF.
 
-| Método | Caminho | Descrição |
+| Método | Caminho | Finalidade |
 |---|---|---|
-| GET | `/` ou `/inicio` | Catálogo inicial com tendências, pesquisa, categoria e gênero |
+| GET | `/` ou `/inicio` | Catálogo inicial e filtros |
 | GET | `/sobre` | Apresentação do projeto |
-| GET | `/cadastro` | Formulário de cadastro |
-| POST | `/cadastro` | Criação de conta |
-| GET | `/login` | Formulário de login |
+| GET | `/buscar?q=...&tipo=all` | Busca de filmes e séries (`tipo=movie` ou `tipo=tv` também são aceitos) |
+| GET | `/titulo?id=...&tipo=movie&regiao=BR` | Detalhes do título e disponibilidade por região (`tipo=tv` para série) |
+| GET | `/cadastro` | Formulário de criação de conta |
+| POST | `/cadastro` | Criação da conta e das listas padrão |
+| GET | `/login` | Formulário de entrada |
 | POST | `/login` | Autenticação |
 | POST | `/logout` | Encerramento da sessão |
-| GET | `/buscar?q=...&tipo=all` | Busca de filmes e séries no TMDB |
-| GET | `/titulo?id=...&tipo=movie&regiao=BR` | Detalhes e disponibilidade de um filme por região (`tipo=tv` para série) |
 | GET | `/minhas-listas` | Listas pessoais do usuário autenticado |
-| GET | `/perfil` | Visualização e edição dos dados da conta autenticada |
+| POST | `/listas/adicionar` | Adiciona título a uma lista |
+| POST | `/listas/remover` | Remove título de uma lista |
+| GET | `/perfil` | Consulta dos dados da conta |
 | POST | `/perfil/atualizar` | Atualiza nome e e-mail após confirmação da senha atual |
-| GET | `/historico` | Histórico privado de avaliações, resenhas e itens das listas |
-| GET | `/assistente` | Assistente conversacional de recomendações (usuário autenticado) |
-| GET | `/preferencias` | Consulta e edição dos gêneros preferidos do usuário |
-| POST | `/preferencias/salvar` | Salva gêneros preferidos, com CSRF e validação no TMDB |
-| POST | `/assistente/enviar` | Envia uma mensagem ao assistente por JSON, com CSRF |
-| POST | `/listas/adicionar` | Adiciona título a uma lista pessoal |
-| POST | `/listas/remover` | Remove título de uma lista pessoal |
+| GET | `/historico` | Histórico privado de atividades |
+| GET | `/preferencias` | Consulta de gêneros preferidos |
+| POST | `/preferencias/salvar` | Salva as preferências de gêneros |
+| GET | `/assistente` | Interface do RuView AI |
+| POST | `/assistente/enviar` | Envia uma mensagem ao assistente em JSON |
+| POST | `/avaliacao/salvar` | Cria ou atualiza uma avaliação |
+| POST | `/avaliacao/excluir` | Exclui a avaliação do próprio usuário |
+| POST | `/resenha/salvar` | Cria ou atualiza uma resenha |
+| POST | `/resenha/excluir` | Exclui a resenha do próprio usuário |
 
-A autenticação foi implementada na Etapa 2; o catálogo foi integrado ao TMDB na Etapa 3; as avaliações e resenhas foram implementadas na Etapa 4; as listas pessoais, na Etapa 5; e o perfil e histórico de atividades, na Etapa 6. Disponibilidade de streaming e assistente de recomendações permanecem nas próximas etapas.
+## Segurança e privacidade
 
-## Testes Cypress
+- As senhas são armazenadas com `password_hash()` e verificadas com `password_verify()`.
+- As consultas ao banco utilizam PDO e instruções preparadas.
+- As sessões utilizam cookies `HttpOnly` e `SameSite=Lax`; o identificador da sessão é regenerado no login.
+- Os formulários e as operações de alteração de dados verificam tokens CSRF.
+- O usuário autenticado é identificado pela sessão; as operações não confiam em identificadores de usuário enviados pelo navegador para definir a titularidade dos dados.
+- O histórico do chat é mantido no navegador enquanto a página permanece aberta e não é salvo como conversa no banco pelo RuView. A chamada à Gemini utiliza `store=false`.
+- A personalização do assistente é opcional e vem desmarcada. Quando ativada, o servidor envia um resumo agregado de gêneros preferidos, avaliações e quantidades das listas. O resumo não inclui nome, e-mail, senha, texto de resenhas nem identificadores individuais de títulos.
 
-Com o servidor PHP local em execução, abra outro terminal na raiz do projeto:
+Não envie senhas ou outras informações sensíveis ao assistente. O tratamento de dados enviado à API Gemini também está sujeito às condições e políticas do provedor, que podem variar conforme o plano utilizado.
+
+## Testes
+
+### Testes isolados em PHP
+
+Os testes abaixo utilizam respostas simuladas e não precisam de banco de dados nem de chaves reais:
+
+```bash
+php tests/tmdb_catalog_test.php
+php tests/tmdb_watch_providers_test.php
+php tests/gemini_service_test.php
+php tests/recommendation_context_test.php
+```
+
+O arquivo `tests/gemini_live_test.php` realiza uma chamada real à API Gemini. Execute-o somente depois de configurar uma chave válida e quando desejar testar a comunicação externa; a chamada está sujeita às cotas e condições da API.
+
+```bash
+php tests/gemini_live_test.php
+```
+
+### Testes de interface com Cypress
+
+Com o servidor PHP local em execução, abra outro terminal na raiz do projeto e execute:
 
 ```bash
 npm install
 npm test
 ```
 
-Para abrir a interface interativa do Cypress:
+Para abrir o Cypress em modo interativo:
 
 ```bash
 npm run open
 ```
 
-Os testes atuais verificam a apresentação inicial, a navegação, formulários de autenticação e catálogo, filtros de busca, respostas 404 e o bloqueio de acesso não autenticado às rotas de listas. Os testes que gravam dados dependem de um banco de testes configurado.
+A suíte Cypress cobre páginas públicas, navegação, formulários de autenticação, catálogo, métodos HTTP e restrições básicas de acesso às áreas autenticadas. Cenários que dependam de serviços externos precisam de conectividade e configuração correspondentes.
 
-## Autenticação (Etapa 2)
+## Publicação na InfinityFree
 
-- Cadastro e login usam e-mail.
-- Senhas são armazenadas com `password_hash()` e verificadas com `password_verify()`.
-- Cadastro e criação das três listas padrão (`FAVORITOS`, `QUERO_ASSISTIR`, `JA_ASSISTIDOS`) ocorrem na mesma transação PDO.
-- As listas são criadas pelo PHP, sem trigger, para compatibilidade com a hospedagem gratuita.
-- Cadastro, login e logout possuem proteção CSRF.
-- Logout é realizado por POST.
+1. Configure o banco no painel da InfinityFree e importe `database/script_ruview.sql` pelo phpMyAdmin.
+2. Crie `config/config.php` a partir de `config/config.example.php`, preenchendo os dados MySQL exibidos no painel. Na hospedagem, use o hostname fornecido pela InfinityFree; não presuma que seja `localhost`.
+3. Envie a aplicação para a pasta `htdocs` vinculada ao domínio, preservando a estrutura de diretórios.
+4. Mantenha o `index.php` da raiz e o `.htaccess` na raiz de `htdocs`. O `.htaccess` direciona as rotas amigáveis para o front controller e bloqueia o acesso HTTP direto às pastas internas configuradas nele.
+5. Não envie `config/config.php` ao GitHub ou a pacotes compartilhados.
 
-Consulte `docs/ETAPA_2_AUTENTICACAO.md` para detalhes.
+**Para a hospedagem de produção, não envie as pastas `tests/` e `cypress/`, nem `router.php`, `cypress.config.js`, `package.json` ou `package-lock.json`.** Esses arquivos são destinados ao desenvolvimento e aos testes. A pasta `docs/` e o diretório `database/` também não são necessários para a execução do site depois que o banco estiver criado. Não envie a pasta `.git` ou `node_modules`.
 
-## Integração com TMDB (Etapa 3)
+O projeto utiliza `public/index.php` como front controller e mantém os arquivos de CSS, JavaScript e imagens em `public/assets/`. As referências dos arquivos estáticos já consideram essa estrutura.
 
-1. Crie uma conta no [TMDB](https://www.themoviedb.org/) e solicite uma chave de API nas configurações da conta.
-2. Na seção de API, copie o **API Read Access Token**.
-3. Abra `config/config.php` e acrescente a configuração abaixo, sem substituir a seção `database`:
+## Documentação do projeto
 
-```php
-    'tmdb' => [
-        'read_access_token' => 'COLE_SEU_TOKEN_AQUI',
-    ],
-```
+Os documentos disponíveis no repositório são:
 
-4. Salve o arquivo. O token é usado pelo PHP no cabeçalho `Authorization: Bearer`; ele nunca é enviado ao navegador.
-5. Teste `/buscar?q=matrix&tipo=all` no ambiente local e depois na hospedagem.
+- [Ficha de levantamento de requisitos](docs/Ficha_Levantamento_Requisitos_RuView.docx)
+- [Diagrama de classes](docs/Diagrama_de_Classes.png)
+- [Diagrama de casos de uso](docs/RuView_Diagrama_Casos_de_Uso.png)
 
-Nunca coloque o token em JavaScript, HTML, arquivos públicos ou no Git. A configuração de exemplo (`config/config.example.php`) não contém credenciais reais.
+## Créditos de dados e imagens
 
-## Rotas de catálogo (Etapa 3)
-
-| Método | Caminho | Descrição |
-|---|---|---|
-| GET | `/buscar` | Formulário de busca |
-| GET | `/buscar?q=...&tipo=all` | Busca de filmes e séries |
-| GET | `/titulo?id=...&tipo=movie` | Detalhes de um filme; use `tipo=tv` para séries |
-
-O catálogo utiliza o idioma `pt-BR`. A busca geral consulta filmes e séries e descarta resultados de pessoas. Os detalhes incluem gêneros, sinopse, data, avaliação do TMDB e elenco quando esses dados estiverem disponíveis.
-
-Consulte `docs/ETAPA_3_TMDB.md` para instruções de configuração e testes.
-
-## Avaliações e resenhas (Etapa 4)
-
-- Usuários autenticados podem atribuir notas de 1 a 5 estrelas a filmes e séries.
-- Cada usuário pode manter uma avaliação e uma resenha por título; novos envios atualizam os registros existentes.
-- O usuário pode editar ou excluir suas próprias contribuições.
-- Visitantes podem consultar a média e as resenhas, mas precisam entrar para publicar.
-- As notas do RuView são independentes das notas exibidas pelo TMDB.
-
-Consulte `docs/ETAPA_4_AVALIACOES_RESENHAS.md` e `docs/APLICAR_ETAPA_4.md`.
-
-## Observações
-
-- A página inicial apresenta diretamente o catálogo do TMDB, com pesquisa, filtros por categoria (todos, filmes e séries) e gênero. A página institucional permanece disponível em `/sobre`.
-- A classe `Database` abre a conexão PDO apenas quando for chamada. A página inicial não depende do banco.
-- O cadastro cria o usuário e suas três listas padrão (`FAVORITOS`, `QUERO_ASSISTIR`, `JA_ASSISTIDOS`) dentro de uma única transação.
-- As chaves do TMDB e do provedor de IA deverão permanecer no servidor, fora do JavaScript público.
-
-
-## Listas pessoais (Etapa 5)
-
-- Cada usuário possui as listas padrão Favoritos, Quero Assistir e Já Assistidos.
-- Na página de detalhes, o usuário autenticado pode adicionar ou remover o título de cada lista.
-- A página `/minhas-listas` mostra as quantidades e os títulos de uma categoria por vez, com paginação.
-- As operações usam POST e token CSRF. O usuário da sessão determina a titularidade; não se aceita `id_usuario` ou `id_lista` enviados pelo navegador.
-- O banco impede repetição do mesmo título dentro da mesma lista. O mesmo título pode estar em categorias diferentes.
-- As listas não dependem de avaliações ou resenhas.
-
-Consulte `docs/ETAPA_5_LISTAS_PESSOAIS.md` e `docs/APLICAR_ETAPA_5.md`.
-
-## Perfil e histórico (Etapa 6)
-
-- `/perfil` exibe nome, e-mail e data de cadastro; permite alterar nome/e-mail após confirmação da senha atual.
-- A atualização valida o formato do e-mail e respeita a unicidade definida no banco.
-- `/historico` reúne avaliações, resenhas e títulos adicionados às listas em ordem cronológica.
-- O histórico é sempre filtrado pelo ID do usuário autenticado; não recebe identificador de usuário pelo navegador.
-- As informações de pôster, título e ano são enriquecidas pelo TMDB. Se o serviço estiver indisponível, os registros continuam visíveis com uma indicação de indisponibilidade.
-- Nenhuma migração SQL é necessária: a etapa utiliza as colunas e tabelas existentes.
-
-Consulte `docs/ETAPA_6_PERFIL_HISTORICO.md` e `docs/APLICAR_ETAPA_6.md`.
-
-
-## Disponibilidade em streaming (Etapa 7)
-
-- A página de detalhes consulta os provedores de filmes (`/movie/{id}/watch/providers`) ou séries (`/tv/{id}/watch/providers`) no TMDB.
-- O seletor de região utiliza a lista de países com dados de provedores do TMDB (`/watch/providers/regions`) e inicia em Brasil (`BR`).
-- As ofertas são separadas em assinatura, aluguel, compra, grátis e grátis com anúncios, quando esses dados existem para o país selecionado.
-- Os dados de disponibilidade são fornecidos em parceria com a JustWatch. A interface exibe a atribuição exigida e utiliza somente o link de consulta do TMDB quando ele é retornado e validado.
-- A ausência de resultados para um país não é apresentada como indisponibilidade definitiva. O RuView não reproduz, aluga nem vende conteúdo.
-- Nenhuma migração SQL é necessária; a etapa utiliza os endpoints públicos de consulta do TMDB. O token Bearer continua restrito ao PHP no servidor.
-
-Consulte `docs/ETAPA_7_DISPONIBILIDADE_STREAMING.md` e `docs/APLICAR_ETAPA_7.md`.
-
-### Teste isolado do cliente TMDB
-
-O teste abaixo usa respostas simuladas e não precisa de token real, banco de dados ou acesso à internet:
-
-```bash
-php tests/tmdb_watch_providers_test.php
-```
-
-
-## Assistente de recomendações com IA (Etapa 8)
-
-- O chatbot `/assistente` é acessível somente a usuários autenticados.
-- O RuView utiliza a Gemini Interactions API pelo servidor PHP; a chave nunca é enviada ao navegador.
-- O usuário pode conversar em português sobre gêneros, temas, clima, duração e estilos de filmes/séries. O assistente oferece sugestões acompanhadas de justificativas.
-- O histórico é mantido somente na memória da página enquanto ela permanece aberta. O RuView não salva as conversas no banco e envia `store=false` à API para não armazenar a interação para recuperação posterior.
-- O servidor limita o tamanho das mensagens e o ritmo de solicitações por sessão, valida CSRF e aceita somente papéis `user` e `assistant` no contexto recebido.
-- As recomendações são informativas e ainda não são confirmadas contra o catálogo do TMDB nesta etapa. A validação formal dos títulos pertence à Etapa 10.
-
-Para ativar o serviço, inclua no array de `config/config.php`:
-
-```php
-    'gemini' => [
-        'api_key' => 'SUA_CHAVE_GEMINI',
-        'model' => 'gemini-3.8-flash',
-    ],
-```
-
-Consulte `docs/ETAPA_8_ASSISTENTE_IA.md` e `docs/APLICAR_ETAPA_8.md`. Nunca adicione a chave ao Git, HTML ou JavaScript. O modelo padrão possui nível gratuito sujeito a cotas; no nível gratuito, o Google pode usar o conteúdo enviado para melhorar seus produtos. Não envie dados pessoais ou sensíveis pelo chat.
-
-
-## Recomendações personalizadas (Etapa 9)
-
-- `/preferencias` permite selecionar até oito gêneros de filmes e oito de séries, obtidos e validados pela API do TMDB.
-- Os IDs selecionados são armazenados na tabela `preferencia_usuario`, já existente no banco. Nenhuma migração SQL é necessária.
-- No chatbot, a personalização é opcional por mensagem e vem desmarcada por padrão.
-- Quando o usuário ativa a opção, o servidor monta um resumo com gêneros escolhidos, médias/contagens agregadas das avaliações e quantidades por categoria das listas pessoais.
-- O resumo não inclui nome, e-mail, senha, texto de resenhas, identificador de conta ou IDs individuais de títulos. A chave Gemini permanece no PHP.
-- O contexto é enviado ao Gemini somente na mensagem em que a opção está marcada; caso contrário, nenhum dado de preferência ou atividade é enviado.
-- O cache dos nomes de gêneros do TMDB fica na sessão por até 24 horas. Nenhum contexto de personalização é salvo como conversa no banco.
-
-Consulte `docs/ETAPA_9_RECOMENDACOES_PERSONALIZADAS.md` e `docs/APLICAR_ETAPA_9.md`.
-
-
-## Catálogo como página inicial (Reformulação 9.1)
-
-- A rota `/` apresenta diretamente títulos em alta do TMDB, sem exigir que o visitante passe por uma página institucional.
-- O visitante pode alternar entre Todos, Filmes e Séries.
-- O filtro de gênero utiliza os catálogos oficiais de gêneros do TMDB. Quando a categoria é Todos, os IDs de gênero de filmes e séries são tratados separadamente e os resultados são combinados por popularidade.
-- A barra de pesquisa utiliza a mesma combinação de categoria e gênero.
-- A rota `/buscar` permanece disponível para compatibilidade com links existentes.
-- Se o TMDB estiver indisponível, o restante do site continua acessível e a página inicial apresenta uma mensagem de falha compreensível.
-
-Consulte `docs/ATUALIZACAO_9_1_CATALOGO_INICIAL.md`.
+Este produto utiliza a API do TMDB, mas não é endossado nem certificado pelo TMDB. Dados e imagens de filmes e séries são fornecidos pelo [The Movie Database (TMDB)](https://www.themoviedb.org/). As informações de disponibilidade em streaming são fornecidas pelo TMDB em parceria com a JustWatch, conforme os dados retornados para cada região.
