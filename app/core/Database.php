@@ -45,6 +45,11 @@ final class Database
                 PDO::ATTR_EMULATE_PREPARES => false,
             ]);
         } catch (PDOException $exception) {
+            // Diagnóstico temporário: mantém a mensagem PDO original somente com Display Errors ativo.
+            if (filter_var(ini_get('display_errors'), FILTER_VALIDATE_BOOLEAN)) {
+                throw $exception;
+            }
+
             error_log('[RuView] Falha na conexão PDO: ' . $exception->getMessage());
             throw new RuntimeException(
                 'Não foi possível conectar ao banco de dados. Confira as configurações da hospedagem.'

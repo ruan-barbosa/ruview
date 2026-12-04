@@ -60,6 +60,18 @@ final class Router
         try {
             $handler();
         } catch (Throwable $exception) {
+            // Diagnóstico temporário: só exibe detalhes quando Display Errors estiver ativo no painel.
+            if (filter_var(ini_get('display_errors'), FILTER_VALIDATE_BOOLEAN)) {
+                http_response_code(500);
+                header('Content-Type: text/plain; charset=UTF-8');
+                echo "DIAGNOSTICO TEMPORARIO RUVIEW\n";
+                echo 'Tipo: ' . get_class($exception) . "\n";
+                echo 'Mensagem: ' . $exception->getMessage() . "\n";
+                echo 'Arquivo: ' . basename($exception->getFile()) . "\n";
+                echo 'Linha: ' . $exception->getLine() . "\n";
+                exit;
+            }
+
             error_log('[RuView] Erro ao processar rota ' . $method . ' ' . $path . ': ' . $exception->getMessage());
             http_response_code(500);
             $view = dirname(__DIR__) . '/views/errors/500.php';
