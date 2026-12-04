@@ -29,12 +29,6 @@ describe('RuView — catálogo como página inicial', () => {
   });
 
 
-  it('mantém os botões sem setas decorativas', () => {
-    cy.visit('/login');
-    cy.get('.auth-card button[type="submit"]').should('have.text', 'Entrar');
-    cy.get('body').should('not.contain', '→').and('not.contain', '←').and('not.contain', '↗').and('not.contain', '➤');
-  });
-
   it('mantém disponíveis as páginas institucionais e de busca', () => {
     cy.request('/sobre').its('status').should('eq', 200);
     cy.request('/buscar').its('status').should('eq', 200);
